@@ -1,0 +1,226 @@
+/* Plain wrapper so the full-bleed closing CTA can sit outside the
+   constrained reading column. */
+.main {
+  display: flex;
+  flex-direction: column;
+}
+
+.page {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  gap: 48px;
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+  /* Closing CTA supplies the bottom rhythm now. */
+  padding: 48px var(--pad-x) clamp(48px, 8vh, 96px);
+}
+
+/* ---------- Left rail: back + table of contents ---------- */
+
+.rail {
+  position: sticky;
+  top: 48px;
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--text-secondary);
+  transition: color var(--dur-fast) var(--ease-out);
+}
+
+.back:hover {
+  color: var(--text-primary);
+}
+
+.back span {
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+
+.back:hover span {
+  transform: translateX(-3px);
+}
+
+.toc {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.toc a {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-tertiary);
+  transition: color var(--dur-fast) var(--ease-out);
+}
+
+.toc a:hover {
+  color: var(--text-primary);
+}
+
+/* ---------- Article ---------- */
+
+.body {
+  min-width: 0;
+}
+
+.eyebrow {
+  margin: 0 0 14px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-meta);
+  color: var(--text-secondary);
+}
+
+.headline {
+  margin: 0;
+  max-width: 22ch;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: var(--fs-display);
+  line-height: 1.08;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+.headline em {
+  font-style: italic;
+  color: var(--accent-green-ink);
+}
+
+.metaLine {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  margin-top: 22px;
+  font-size: var(--fs-small);
+  color: var(--text-secondary);
+}
+
+/* Tinted hero band holding the device mock, like the reference. */
+.band {
+  display: grid;
+  place-items: center;
+  margin-top: 36px;
+  padding: clamp(36px, 7vh, 72px) clamp(20px, 5vw, 64px);
+  border-radius: var(--radius-sm);
+}
+
+/* ---------- Story sections ---------- */
+
+.section {
+  max-width: 680px;
+  margin-top: clamp(56px, 10vh, 96px);
+  /* Anchored headings land clear of the viewport edge. */
+  scroll-margin-top: 48px;
+}
+
+.sectionLabel {
+  margin: 0 0 18px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-meta);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+}
+
+.sectionTitle {
+  margin: 0 0 16px;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: var(--fs-h3);
+  letter-spacing: -0.01em;
+}
+
+.sectionBody {
+  margin: 0;
+  font-size: var(--fs-body);
+  line-height: 1.7;
+  color: var(--text-secondary);
+  text-wrap: pretty;
+}
+
+.details {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px 40px;
+  margin: 0;
+}
+
+.details dt {
+  font-family: var(--font-mono);
+  font-size: var(--fs-meta);
+  color: var(--text-tertiary);
+  margin-bottom: 6px;
+}
+
+.details dd {
+  margin: 0;
+  font-size: var(--fs-small);
+  line-height: 1.5;
+  color: var(--text-primary);
+}
+
+/* ---------- Next-project hand-off ---------- */
+
+.next {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: clamp(64px, 12vh, 110px);
+  padding-top: 32px;
+  border-top: 1px solid var(--border-light);
+}
+
+.nextLabel {
+  font-family: var(--font-mono);
+  font-size: var(--fs-meta);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+}
+
+.nextTitle {
+  font-family: var(--font-display);
+  font-size: var(--fs-h3);
+  letter-spacing: -0.01em;
+  transition: color var(--dur-fast) var(--ease-out);
+}
+
+.next:hover .nextTitle {
+  color: var(--accent-green-ink);
+  font-style: italic;
+}
+
+/* ---------- Mobile ---------- */
+
+@media (max-width: 880px) {
+  .page {
+    grid-template-columns: 1fr;
+    gap: 28px;
+    padding: 28px 6vw 14vh;
+  }
+
+  .rail {
+    position: static;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .toc {
+    display: none;
+  }
+
+  .details {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+}

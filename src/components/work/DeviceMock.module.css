@@ -1,0 +1,189 @@
+/* Laptop placeholder */
+.laptop {
+  width: min(620px, 86%);
+}
+
+.screen {
+  background: #fdfdfd;
+  border-radius: 10px 10px 0 0;
+  border: 1px solid rgba(249, 249, 249, 0.08);
+  overflow: hidden;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45);
+}
+
+.chromeBar {
+  display: flex;
+  gap: 6px;
+  padding: 10px 12px;
+  border-bottom: 1px solid rgba(26, 26, 26, 0.08);
+}
+
+.chromeBar i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(26, 26, 26, 0.15);
+}
+
+.screenBody {
+  display: grid;
+  grid-template-columns: 56px 1fr;
+  min-height: clamp(220px, 36vh, 340px);
+}
+
+.mockSide {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 0;
+  border-right: 1px solid rgba(26, 26, 26, 0.08);
+}
+
+.mockSide i {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  background: rgba(26, 26, 26, 0.08);
+}
+
+.mockSide i[data-active] {
+  background: var(--tint);
+}
+
+.mockMain {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px;
+}
+
+.mockStats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.statCard {
+  border: 1px solid rgba(26, 26, 26, 0.1);
+  border-radius: 8px;
+  padding: 12px;
+}
+
+.statCard i {
+  display: block;
+  border-radius: 4px;
+}
+
+.statLabel {
+  height: 8px;
+  width: 60%;
+  background: rgba(26, 26, 26, 0.12);
+}
+
+.statNum {
+  height: 16px;
+  width: 40%;
+  margin-top: 10px;
+  background: var(--tint);
+}
+
+.mockChart {
+  flex: 1;
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  min-height: 100px;
+  border: 1px solid rgba(26, 26, 26, 0.08);
+  border-radius: 8px;
+  padding: 12px;
+}
+
+.mockChart i {
+  flex: 1;
+  border-radius: 3px 3px 0 0;
+  background: var(--tint);
+  opacity: 0.85;
+}
+
+/* Laptop base, slightly wider than the screen. */
+.deck {
+  height: 12px;
+  margin: 0 -4%;
+  background: linear-gradient(#3a3a3a, #161616);
+  border-radius: 0 0 12px 12px;
+}
+
+/* Phone placeholder */
+.phone {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: min(264px, 64%);
+  min-height: clamp(380px, 56vh, 520px);
+  padding: 18px;
+  background: #fdfdfd;
+  border: 6px solid #2a2a2a;
+  border-radius: 36px;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5);
+}
+
+.phoneNotch {
+  align-self: center;
+  width: 90px;
+  height: 22px;
+  margin-bottom: 6px;
+  border-radius: var(--radius-pill);
+  background: #2a2a2a;
+}
+
+.mockLines {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mockLines i {
+  height: 9px;
+  border-radius: 4px;
+  background: rgba(26, 26, 26, 0.1);
+}
+
+.phoneActionGhost {
+  margin-top: auto;
+  height: 36px;
+  border: 1px solid rgba(26, 26, 26, 0.15);
+  border-radius: 10px;
+}
+
+.phoneAction {
+  height: 54px;
+  border-radius: 12px;
+  background: var(--tint);
+}
+
+@media (max-width: 880px) {
+  .laptop {
+    width: min(360px, 84%);
+  }
+
+  .screenBody {
+    min-height: 118px;
+  }
+
+  .mockMain {
+    gap: 9px;
+    padding: 11px;
+  }
+
+  .mockChart {
+    min-height: 64px;
+  }
+
+  .phone {
+    width: min(168px, 46%);
+    min-height: clamp(150px, 22svh, 230px);
+    border-radius: 24px;
+    padding: 12px;
+  }
+}

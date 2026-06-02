@@ -1,0 +1,189 @@
+/* =====================================================================
+   STUDIO PORTFOLIO — Design tokens + base
+   ---------------------------------------------------------------------
+   Ported verbatim from the design system's colors_and_type.css.
+   Font families are wired to next/font CSS variables (see layout.tsx);
+   the --font-* tokens fall back to the originally specified families.
+   ===================================================================== */
+
+:root {
+  /* ---- Core palette ---- */
+  --bg-primary:      #F9F9F9;   /* warm off-white canvas            */
+  --bg-ink:          #1A1A1A;   /* inverted / dark sections         */
+  --bg-elevated:     #FFFFFF;   /* cards, raised surfaces           */
+
+  --text-primary:    #1A1A1A;   /* near-black ink                   */
+  --text-secondary:  #6B6B6B;   /* muted metadata, captions         */
+  --text-tertiary:   #A3A3A3;   /* faint hints, placeholders        */
+  --text-inverse:    #F9F9F9;   /* text on dark                     */
+
+  --accent-green:    #84D843;   /* electric lime — the one accent   */
+  --accent-green-ink:#5BA91F;   /* green that passes on light bg    */
+
+  --border-light:    rgba(26, 26, 26, 0.12);  /* hairline dividers  */
+  --border-strong:   rgba(26, 26, 26, 0.28);
+
+  /* ---- Type families (next/font vars, with spec fallbacks) ---- */
+  --font-display:    var(--font-instrument-serif), 'Instrument Serif', 'Times New Roman', serif;
+  --font-interface:  var(--font-inter), 'Inter', system-ui, -apple-system, sans-serif;
+  --font-mono:       var(--font-jetbrains-mono), 'JetBrains Mono', ui-monospace, 'SF Mono', monospace;
+
+  /* ---- Type scale (raw) ---- */
+  --fs-hero:    clamp(3rem, 7vw, 6.5rem);   /* H1 hero display      */
+  --fs-display: clamp(2.5rem, 5vw, 4rem);   /* large headings       */
+  --fs-h2:      clamp(2rem, 3.5vw, 2.5rem); /* section header       */
+  --fs-h3:      clamp(1.5rem, 2.5vw, 1.875rem);
+  --fs-lead:    clamp(1.125rem, 1.6vw, 1.25rem); /* intro / lede    */
+  --fs-body:    1rem;     /* 16px                                   */
+  --fs-small:   0.875rem; /* 14px                                   */
+  --fs-meta:    0.75rem;  /* 12px utility / uppercase               */
+
+  /* ---- Spacing (macro-whitespace) ---- */
+  --pad-x:      8vw;      /* outer horizontal gutter                */
+  --pad-y:      12vh;     /* outer vertical rhythm                  */
+  --pad-y-lg:   18vh;
+  --gap-section:15vh;     /* isolate major blocks                   */
+  --gap-section-lg: 20vh;
+
+  /* ---- Radii / borders / shadow (restrained) ---- */
+  --radius-sm:  2px;
+  --radius-md:  8px;
+  --radius-pill:999px;
+  --shadow-card: 0 1px 2px rgba(26, 26, 26, 0.04), 0 8px 28px rgba(26, 26, 26, 0.06);
+  --shadow-float:0 18px 50px rgba(26, 26, 26, 0.18);
+
+  /* ---- Motion (spring-driven feel) ---- */
+  --ease-elegant: cubic-bezier(0.16, 1, 0.3, 1);  /* scroll reveals */
+  --ease-out:     cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast:   0.3s;
+  --dur-med:    0.6s;
+  --dur-slow:   0.8s;
+}
+
+/* ---------- Reset / base ---------- */
+* { box-sizing: border-box; }
+
+html {
+  scroll-behavior: smooth;
+  /* The page scroller must be non-static for scroll-linked targets
+     (work-ledger pinning) to resolve their offsets against it. */
+  position: relative;
+}
+
+/* While Lenis drives the scroll position (providers.tsx), native CSS
+   smoothing must stand down or the two fight over every scroll. The
+   plain `scroll-behavior: smooth` above stays as the no-JS /
+   reduced-motion fallback. */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+body {
+  margin: 0;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: var(--font-interface);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+a { color: inherit; text-decoration: none; }
+
+/* Visible keyboard focus ring — accent lime, offset off the element. */
+:focus-visible {
+  outline: 2px solid var(--accent-green-ink);
+  outline-offset: 3px;
+  border-radius: var(--radius-sm);
+}
+/* Pointer interactions shouldn't show the ring. */
+:focus:not(:focus-visible) {
+  outline: none;
+}
+
+/* =====================================================================
+   SEMANTIC TYPE — reusable design-system classes
+   ===================================================================== */
+.ds-h1 {
+  font-family: var(--font-display);
+  font-size: var(--fs-hero);
+  font-weight: 400;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+}
+
+.ds-h2 {
+  font-family: var(--font-display);
+  font-size: var(--fs-h2);
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  color: var(--text-primary);
+}
+
+.ds-h3 {
+  font-family: var(--font-display);
+  font-size: var(--fs-h3);
+  font-weight: 400;
+  line-height: 1.15;
+  color: var(--text-primary);
+}
+
+.ds-lead {
+  font-family: var(--font-interface);
+  font-size: var(--fs-lead);
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--text-secondary);
+  text-wrap: balance;
+}
+
+.ds-p {
+  font-family: var(--font-interface);
+  font-size: var(--fs-body);
+  font-weight: 400;
+  line-height: 1.6;
+  color: var(--text-primary);
+  text-wrap: pretty;
+}
+
+.ds-meta {
+  font-family: var(--font-interface);
+  font-size: var(--fs-meta);
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.ds-mono {
+  font-family: var(--font-mono);
+  font-size: var(--fs-small);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+}
+
+/* The signature move: roman text with expressive lowercase italic accents */
+.ds-italic {
+  font-family: var(--font-display);
+  font-style: italic;
+  color: var(--accent-green-ink);
+}
+
+/* Honour reduced-motion preferences across the whole page */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}

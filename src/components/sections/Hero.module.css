@@ -1,0 +1,54 @@
+.hero {
+  position: relative;
+  min-height: 100vh; /* fallback for browsers without dvh */
+  min-height: 100dvh; /* avoids iOS Safari viewport jump */
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 0 var(--pad-x);
+}
+
+.h1 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: var(--fs-hero);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  max-width: 16ch;
+  margin: 0;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.h1 em {
+  font-style: italic;
+  color: var(--accent-green-ink);
+}
+
+/* Each word is an inline-block so it can pull up + un-blur independently. */
+.word {
+  display: inline-block;
+  white-space: pre;
+}
+
+.sub {
+  font-size: var(--fs-lead);
+  color: var(--text-secondary);
+  line-height: 1.5;
+  max-width: 40ch;
+  margin: 2rem auto 0;
+  text-wrap: balance;
+}
+
+.scroll {
+  position: absolute;
+  bottom: 36px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+}

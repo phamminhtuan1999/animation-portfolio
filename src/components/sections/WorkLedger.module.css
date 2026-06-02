@@ -1,0 +1,334 @@
+.section {
+  padding: var(--pad-y) 0;
+}
+
+.headWrap {
+  padding: 0 var(--pad-x);
+}
+
+/* Rows sit inside a generous gutter; the page background frames every card
+   on the left and right, the card insets frame it top and bottom. */
+.rows {
+  position: relative;
+  /* Mirrored by SPLIT in WorkLedger.tsx. */
+  --split: 38%;
+  /* Card geometry: inset from the viewport on every edge. Each row is one
+     viewport of scroll, and the cards stack — later ones cover earlier. */
+  --card-top: clamp(72px, 8vh, 100px); /* clears the fixed header + badges */
+  --card-bottom: clamp(96px, 12vh, 132px); /* clears the floating dock */
+  --card-h: calc(100svh - var(--card-top) - var(--card-bottom));
+  --row-h: 100svh;
+  --gutter: clamp(20px, 8vw, 170px);
+  --col-warm: #f2f1ed;
+  margin-inline: var(--gutter);
+}
+
+/* ---------- Stacking deck ---------- */
+
+/* Each row is a full-viewport scroll track stuck to the top; stacked, the
+   cards pin at the same spot so each new one rises over the last. */
+.row {
+  position: sticky;
+  top: 0;
+  height: var(--row-h);
+  display: flex;
+  flex-direction: column;
+  padding-top: var(--card-top);
+}
+
+/* The inset card. Its scale + opacity are driven by scroll progress in the
+   TSX, so it recedes as the next card lands on top. */
+.card {
+  position: relative;
+  height: var(--card-h);
+  overflow: clip;
+  border-radius: var(--radius-md);
+  background: linear-gradient(
+    90deg,
+    var(--col-warm) var(--split),
+    var(--bg-ink) var(--split)
+  );
+  box-shadow: var(--shadow-float);
+  transform-origin: center center;
+  will-change: transform;
+}
+
+.content {
+  height: 100%;
+  display: grid;
+  grid-template-columns: var(--split) 1fr;
+}
+
+/* ---------- Left: metadata column ---------- */
+
+.textCol {
+  display: flex;
+  flex-direction: column;
+  padding: clamp(36px, 6vh, 68px) 40px clamp(28px, 4vh, 44px)
+    clamp(28px, 3.5vw, 56px);
+  min-width: 0;
+}
+
+.year {
+  font-family: var(--font-mono);
+  font-size: var(--fs-meta);
+  color: var(--text-tertiary);
+  margin-bottom: clamp(16px, 3.5vh, 34px);
+}
+
+.title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: var(--fs-h3);
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  margin: 0 0 14px;
+  text-wrap: balance;
+}
+
+.blurb {
+  font-size: var(--fs-small);
+  line-height: 1.55;
+  color: var(--text-secondary);
+  max-width: 44ch;
+  margin: 0;
+}
+
+/* ---------- Accordions ---------- */
+
+.accList {
+  margin-top: clamp(24px, 5vh, 56px);
+}
+
+.acc {
+  border-bottom: 1px solid var(--border-light);
+}
+
+.acc:first-child {
+  border-top: 1px solid var(--border-light);
+}
+
+.accHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 13px 0;
+  background: none;
+  border: 0;
+  font: inherit;
+  font-size: var(--fs-small);
+  color: var(--text-primary);
+  cursor: pointer;
+  text-align: left;
+}
+
+.accChevron {
+  display: inline-flex;
+  color: var(--text-secondary);
+}
+
+.accPanel {
+  overflow: hidden;
+}
+
+.accBody {
+  margin: 0;
+  padding: 0 0 14px;
+  font-size: var(--fs-small);
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+/* ---------- Case study CTA ---------- */
+
+.cta {
+  margin-top: auto;
+  padding-top: 24px;
+}
+
+.ctaPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--accent-green);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  padding: 12px 18px;
+  border-radius: var(--radius-sm);
+  transition: background var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out);
+}
+
+.ctaPill:hover {
+  background: var(--bg-ink);
+  color: var(--accent-green);
+}
+
+/* Standalone `scale` composes with framer-motion's inline transform. */
+.ctaPill:active {
+  scale: 0.98;
+}
+
+.ctaArrow {
+  display: inline-block;
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+
+.ctaPill:hover .ctaArrow {
+  transform: translate(2px, -2px);
+}
+
+/* ---------- Right: mockup canvas ---------- */
+
+.canvasCol {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 8vh 5vw;
+  min-width: 0;
+}
+
+/* ---------- Hover "Open" chip (cursor-following) ---------- */
+
+/* Anchored top-left of the row; cursor-tracking springs translate it via
+   x/y so it follows the pointer (offset to its lower-right). */
+.openPill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 8;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  background: var(--bg-ink);
+  color: var(--text-inverse);
+  border: 1px solid rgba(249, 249, 249, 0.22);
+  border-radius: var(--radius-pill);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.openPillArrow {
+  color: var(--accent-green);
+}
+
+/* ---------- Badge rail ---------- */
+
+.rail {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+}
+
+/* Each lane gets its project index as `--i` from the TSX: it runs from its
+   row's top edge to the end of the list and owns a fixed horizontal slot
+   (01 rightmost). */
+.lane {
+  position: absolute;
+  bottom: 0;
+  top: calc(var(--i) * var(--row-h) - 16px);
+  right: calc(14px + var(--i) * 44px);
+  width: 36px;
+}
+
+.badge {
+  position: sticky;
+  /* Sit at the card's top edge so cleared badges stack along its top-right. */
+  top: var(--card-top);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 30px;
+  background: var(--accent-green);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  border-radius: var(--radius-sm);
+}
+
+/* ---------- Mobile: plain stacked cards (no pinning) ----------
+   Each project becomes a self-contained card in normal flow: warm text
+   block over the ink canvas, with breathing room between cards. */
+
+@media (max-width: 880px) {
+  .rows {
+    --gutter: 12px;
+    /* Tighter insets on phones so the taller stacked card still fits. */
+    --card-top: clamp(56px, 7vh, 72px);
+    --card-bottom: clamp(64px, 9vh, 84px);
+  }
+
+  /* The stacking deck runs on mobile too — the sticky `.row` + scroll-driven
+     scale carry over from the base rules. Here we just restack the card
+     content vertically and tighten it so a card fits one viewport. */
+  .content {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  .textCol {
+    background: var(--col-warm);
+    padding: 22px 18px 14px;
+  }
+
+  .title {
+    font-size: var(--fs-h3);
+  }
+
+  .year {
+    margin-bottom: 12px;
+  }
+
+  .blurb {
+    max-width: none;
+  }
+
+  .accList {
+    margin-top: 14px;
+  }
+
+  .accHead {
+    padding: 11px 0;
+  }
+
+  .cta {
+    padding-top: 14px;
+  }
+
+  /* Canvas fills whatever height the text leaves; the mock is centered and
+     anything past the card edge clips against the rounded corners. */
+  .canvasCol {
+    background: var(--bg-ink);
+    padding: 14px 18px 18px;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  /* The rail tracks on mobile too now that rows are full-viewport sticky;
+     smaller badges + tighter slots fit the narrow screen. */
+  .lane {
+    right: calc(8px + var(--i) * 33px);
+    width: 27px;
+  }
+
+  .badge {
+    width: 27px;
+    height: 23px;
+    font-size: 10px;
+  }
+
+  /* No hover cursor on touch. */
+  .openPill {
+    display: none;
+  }
+}

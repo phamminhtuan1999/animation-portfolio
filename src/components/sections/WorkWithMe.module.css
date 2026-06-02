@@ -1,0 +1,153 @@
+/* =====================================================================
+   Work-with-me — the minimal closing CTA. One oversized serif line on the
+   warm canvas, heavy whitespace, one playful annotated aside.
+   ===================================================================== */
+
+.wrap {
+  display: grid;
+  place-items: center;
+  min-height: 94svh;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  text-align: center;
+  /* Generous bottom room so the floating dock never crowds the links. */
+  padding: clamp(80px, 15vh, 200px) var(--pad-x) clamp(120px, 18vh, 220px);
+}
+
+.inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 1200px;
+}
+
+.eyebrow {
+  font-family: var(--font-interface);
+  font-size: var(--fs-small);
+  color: var(--text-secondary);
+  margin-bottom: clamp(22px, 4vh, 44px);
+}
+
+.headlineRow {
+  position: relative;
+  display: inline-block;
+}
+
+.headline {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(3.25rem, 11vw, 10rem);
+  line-height: 0.96;
+  letter-spacing: -0.03em;
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+
+.headline em {
+  font-style: italic;
+}
+
+/* ---------- Handwritten aside ---------- */
+
+.note {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  /* Float it up and just past the headline's right edge. */
+  transform: translate(46%, -64%);
+  pointer-events: none;
+}
+
+.noteBadge {
+  align-self: flex-end;
+  padding: 5px 13px;
+  background: var(--accent-green);
+  color: var(--text-primary);
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: clamp(15px, 1.5vw, 22px);
+  line-height: 1.25;
+  border-radius: 5px;
+  white-space: nowrap;
+  transform: rotate(-3deg);
+}
+
+.noteArrow {
+  width: clamp(56px, 6.5vw, 104px);
+  height: auto;
+  margin-top: 8px;
+  color: var(--accent-green-ink);
+}
+
+/* ---------- Contact links ---------- */
+
+.links {
+  display: flex;
+  align-items: center;
+  gap: clamp(22px, 3.5vw, 48px);
+  margin-top: clamp(40px, 7vh, 84px);
+}
+
+.link,
+.linkAccent {
+  position: relative;
+  font-family: var(--font-interface);
+  font-size: var(--fs-small);
+  color: var(--text-secondary);
+  transition: color var(--dur-fast) var(--ease-out);
+}
+
+.linkAccent {
+  color: var(--accent-green-ink);
+}
+
+/* Quiet underline that draws in on hover. */
+.link::after,
+.linkAccent::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -3px;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+
+.link:hover,
+.linkAccent:hover {
+  color: var(--text-primary);
+}
+
+.link:hover::after,
+.linkAccent:hover::after {
+  transform: scaleX(1);
+}
+
+/* ---------- Mobile ---------- */
+
+@media (max-width: 720px) {
+  .headline {
+    /* Let the big line wrap instead of overflowing on narrow screens. */
+    white-space: normal;
+    font-size: clamp(2.75rem, 17vw, 5rem);
+  }
+
+  /* The absolutely-placed aside fights the wrapped headline — drop it. */
+  .note {
+    display: none;
+  }
+
+  .links {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 18px 28px;
+  }
+}

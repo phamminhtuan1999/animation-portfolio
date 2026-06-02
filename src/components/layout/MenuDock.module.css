@@ -1,0 +1,143 @@
+/* Plain fixed wrapper handles the centering so framer-motion's layout
+   transforms on the dock itself never fight a CSS translate. In the
+   footer zone it parks the dock at the right edge instead — the nav's
+   `layout` spring animates the slide across. */
+.dockWrap {
+  position: fixed;
+  bottom: 28px;
+  inset-inline: 0;
+  z-index: 60;
+  display: flex;
+  justify-content: center;
+  padding-inline: 28px;
+  pointer-events: none;
+}
+
+.dockWrap[data-zone="footer"] {
+  justify-content: flex-end;
+}
+
+.dock {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  pointer-events: auto;
+}
+
+.orb {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  background: var(--bg-ink);
+  color: var(--text-inverse);
+  /* Hairline keeps the orb visible over the ink project canvases. */
+  border: 2px solid rgba(249, 249, 249, 0.28);
+  border-radius: var(--radius-pill);
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+  transition: border-color var(--dur-fast) var(--ease-out);
+}
+
+/* Open state gets the accent ring, like the reference's highlighted ✕. */
+.orb[data-open] {
+  border-color: var(--accent-green);
+}
+
+.orbIcon {
+  display: inline-flex;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 12px 19px;
+  background: var(--bg-ink);
+  color: var(--text-inverse);
+  /* Hairline separates the ink pills from the ink project canvases —
+     without it the dock vanishes over a settled row. */
+  border: 1px solid rgba(249, 249, 249, 0.28);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out);
+}
+
+.pill:hover {
+  background: #2a2a2a;
+  color: var(--accent-green);
+}
+
+/* Back-to-top square, bottom-left, mirroring the docked-right menu
+   (footer zone only). Lime fill makes it the clear primary action on the
+   dark closing stage; the glow stands in for a hover invert that would
+   vanish ink-on-ink. */
+.toTop {
+  position: absolute;
+  left: 28px;
+  bottom: 0;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  background: var(--accent-green);
+  color: var(--text-primary);
+  border-radius: var(--radius-sm);
+  font-size: 18px;
+  line-height: 1;
+  pointer-events: auto;
+  box-shadow: 0 8px 28px rgba(132, 216, 67, 0.3);
+  transition: box-shadow var(--dur-fast) var(--ease-out);
+}
+
+.toTop:hover {
+  box-shadow: 0 12px 36px rgba(132, 216, 67, 0.45);
+}
+
+/* Physical press feedback. */
+.pill:active,
+.orb:active,
+.toTop:active {
+  scale: 0.96;
+}
+
+@media (max-width: 720px) {
+  .dockWrap {
+    bottom: 16px;
+    padding-inline: 12px;
+  }
+
+  .orb {
+    width: 42px;
+    height: 42px;
+  }
+
+  .pill {
+    padding: 11px 13px;
+    font-size: 12px;
+  }
+
+  /* Footer zone packs the expanded menu plus the back-to-top square onto
+     a narrow row; tighten the rhythm so nothing clips the edges. The
+     dock's layout spring animates the reflow as the zone changes. */
+  .dockWrap[data-zone="footer"] .dock {
+    gap: 6px;
+  }
+
+  .dockWrap[data-zone="footer"] .pill {
+    padding-inline: 11px;
+  }
+
+  .toTop {
+    left: 12px;
+    width: 42px;
+    height: 42px;
+  }
+}
