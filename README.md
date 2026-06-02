@@ -1,74 +1,99 @@
 # Studio Portfolio
 
-A long-scroll personal portfolio built from the **Studio Portfolio Design
-System** (Claude Design handoff bundle). Editorial serif display, clean sans
-interface, one electric-lime accent, oceans of whitespace, and spring-physics
-motion as a first-class material.
+A long-scroll personal portfolio with spring-physics motion treated as a
+first-class material — editorial serif display, a clean sans interface, a single
+electric-lime accent, and generous whitespace. Built from the **Studio Portfolio
+Design System**.
 
-Built with **Next.js (App Router)** + **TypeScript** + **Framer Motion**.
+**Stack:** Next.js 15 (App Router) · React 19 · TypeScript · Framer Motion 11 ·
+Lenis smooth scroll · CSS Modules.
 
 ## Getting started
 
 ```bash
 npm install
-npm run dev        # http://localhost:3000
-npm run build      # production build + typecheck
+npm run dev      # http://localhost:3000
+npm run build    # production build (runs type-checking)
+npm run start    # serve the production build
+npm run lint     # ESLint (next/core-web-vitals)
 ```
 
-## Structure
+## Project structure
+
+Components are organised by **role**, so a file's folder tells you what part it
+plays. CSS Modules are co-located with their component, and there are no barrel
+files — every import is a direct, statically-analyzable path.
 
 ```
 src/
-  app/
-    layout.tsx          # next/font wiring (Instrument Serif, Inter, JetBrains Mono) + metadata
-    page.tsx            # assembles the long-scroll page
-    globals.css         # design tokens (:root) + base + semantic .ds-* classes
+  app/                      # Routing layer (kept thin)
+    layout.tsx              #   root shell, next/font wiring, global chrome
+    page.tsx                #   home — composes the sections in scroll order
+    providers.tsx           #   Lenis smooth-scroll provider
+    globals.css             #   design tokens (:root) + base styles
+    work/[slug]/page.tsx    #   dynamic case-study route
+
   components/
-    NavHeader.tsx       # fixed nav, mix-blend-difference, live "open for work" beacon
-    Hero.tsx            # full-viewport statement + staggered word-pull-up reveal
-    WorkLedger.tsx      # line-based project rows + cursor-following thumbnail
-    Testimonials.tsx    # 2×2 endorsement grid
-    Timeline.tsx        # two-column career history
-    FooterMarquee.tsx   # infinite marquee + closing CTA
-    MagneticPill.tsx    # footer link that leans toward the cursor
-    Reveal.tsx          # scroll-reveal wrapper (fade + slide up on enter)
-    SectionHeader.tsx   # shared eyebrow + serif title + mono count
-    *.module.css        # co-located component styles
-  data/portfolio.ts     # projects, testimonials, career history
+    ui/                     # Generic, content-unaware primitives
+      LocalClock            #   live timezone clock
+      MagneticPill          #   link that leans toward the cursor
+      Reveal                #   scroll-reveal wrapper (fade + slide up)
+      SectionHeader         #   shared eyebrow + serif title + mono count
+    layout/                 # Global chrome
+      NavHeader             #   fixed top nav with "open for work" beacon
+      MenuDock              #   floating dock — three scroll zones + back-to-top
+    sections/               # Full-width page blocks
+      Hero                  #   statement headline, staggered word-pull-up reveal
+      WorkLedger            #   scroll-linked stacking deck of project cards
+      Testimonials          #   endorsement grid
+      Timeline              #   two-column career history
+      WorkWithMe            #   minimal closing CTA (shared with case studies)
+    work/                   # Work-domain pieces
+      DeviceMock            #   laptop/phone mock used by the project cards
+
+  data/portfolio.ts         # Single source of content: projects, quotes, history
   lib/
-    motion.ts           # house spring presets + reveal/word variants
-    emphasis.tsx        # renders `*word*` → italic accent <em>
+    motion.ts               # House springs, easings, and shared variants
+    emphasis.tsx            # renders `*word*` → italic accent <em>
 ```
 
-## Design tokens
+See [`CLAUDE.md`](CLAUDE.md) for the conventions that govern where new code goes.
 
-All colors, type scale, spacing, radii, shadows, and motion easings live as CSS
-custom properties in [`globals.css`](src/app/globals.css), ported verbatim from
-the design system's `colors_and_type.css`. Components consume them via
-`var(--token)` and the shared `.ds-*` semantic classes — no parallel system.
+## Design system
 
-## Motion (Framer Motion)
+All colours, type scale, spacing, radii, shadows, and motion easings live as CSS
+custom properties in [`globals.css`](src/app/globals.css). Components consume
+them via `var(--token)` — no parallel styling system. Fonts (Instrument Serif,
+Inter, JetBrains Mono) are self-hosted through `next/font/google` for zero
+layout shift.
 
-Translated from the brief's animation matrix:
+## Motion
+
+Every interaction is built from a small set of shared springs and variants in
+[`lib/motion.ts`](src/lib/motion.ts):
 
 | Behavior | Implementation |
 |---|---|
-| Hero word reveal | Staggered `wordContainer`/`wordChild` variants, slow-mo spring, blur-in |
-| Scroll reveal | `Reveal` wrapper, `whileInView`, elegant cubic-bezier |
-| Cursor thumbnail | `useMotionValue` + `useSpring`, trailing drift behind the pointer |
-| Magnetic pills | Per-pill spring `useMotionValue`, `offset × 0.35` within a 40px field |
-| Marquee | CSS keyframes (pause on hover), matching the prototype |
+| Hero word reveal | Staggered `wordContainer`/`wordChild` variants — each word rises and un-blurs on the slow-mo spring |
+| Work stacking deck | Sticky full-viewport cards; scroll progress drives a per-card `scale` so each recedes as the next lands on top |
+| Cursor "Open" chip | Spring-tracked label that rides under the pointer across a card's canvas |
+| Menu dock | Three scroll zones (hero / body / footer); docks right and reveals a back-to-top control at the close |
+| Scroll reveal | `Reveal` wrapper with `whileInView` + the elegant cubic-bezier |
+| Magnetic pills | Per-pill `useSpring`, offset toward the cursor within a small field |
+| Smooth scroll | Lenis drives the whole page; exposed as `window.__lenis` for programmatic scrolling |
 
-House springs: `premiumSpring` (280/30/0.8) for snappy UI, `slowMoSpring`
-(120/20/1) for luxurious reveals. `prefers-reduced-motion` is honoured globally.
+House springs: `premiumSpringOptions` (280 / 30 / 0.8) for snappy UI,
+`slowMoSpringOptions` (120 / 20 / 1) for luxurious reveals, with the
+`easeElegant` cubic-bezier `[0.16, 1, 0.3, 1]` for tweens. `prefers-reduced-motion`
+is honoured throughout. The full animation system — math, failure modes, and how
+to verify each piece — is documented in
+[`docs/animation-patterns-guide.md`](docs/animation-patterns-guide.md).
 
-## Notes & assumptions
+## Notes
 
-- **Fonts** are loaded via `next/font/google` (the specified Instrument Serif,
-  Inter, JetBrains Mono) for self-hosting + zero layout shift.
-- **Project thumbnails** are solid color tiles, per the design system — drop in
+- **Project visuals** are styled device mocks and solid-colour tiles; drop in
   real case-study art when available.
-- The fixed nav collapses its center links and the `PST` tag below 720px, as
-  specified; the cursor thumbnail is hidden on touch viewports.
-- Footer link `href`s are placeholders (`mailto:`, social URLs) — wire to real
-  destinations when known.
+- **Contact / social links** in the closing section are placeholders — wire them
+  to real destinations when known.
+- The fixed nav collapses its center links below 720px; pointer-only affordances
+  (cursor chip) are hidden on touch viewports. All animations run on mobile.
