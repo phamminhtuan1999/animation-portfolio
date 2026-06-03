@@ -35,10 +35,12 @@ src/
 
   components/
     ui/                     # Generic, content-unaware primitives
+      Annotation            #   hand-annotated sticker badge + drawn arrow
       LocalClock            #   live timezone clock
       MagneticPill          #   link that leans toward the cursor
       Reveal                #   scroll-reveal wrapper (fade + slide up)
-      SectionHeader         #   shared eyebrow + serif title + mono count
+      SectionHeader         #   centered display header (eyebrow + oversized
+                            #   serif title + mono count + annotation)
     layout/                 # Global chrome
       NavHeader             #   fixed top nav with "open for work" beacon
       MenuDock              #   floating dock — three scroll zones + back-to-top
@@ -46,7 +48,7 @@ src/
       Hero                  #   statement headline, staggered word-pull-up reveal
       WorkLedger            #   scroll-linked stacking deck of project cards
       Testimonials          #   endorsement grid
-      Timeline              #   two-column career history
+      Timeline              #   career history ledger under a display header
       WorkWithMe            #   minimal closing CTA (shared with case studies)
     work/                   # Work-domain pieces
       DeviceMock            #   laptop/phone mock used by the project cards

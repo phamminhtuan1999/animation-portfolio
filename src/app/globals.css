@@ -30,6 +30,8 @@
 
   /* ---- Type scale (raw) ---- */
   --fs-hero:    clamp(3rem, 7vw, 6.5rem);   /* H1 hero display      */
+  --fs-display-xl: clamp(3.25rem, 11vw, 10rem); /* closing statement */
+  --fs-display-lg: clamp(2.75rem, 8vw, 7rem);   /* section display heads */
   --fs-display: clamp(2.5rem, 5vw, 4rem);   /* large headings       */
   --fs-h2:      clamp(2rem, 3.5vw, 2.5rem); /* section header       */
   --fs-h3:      clamp(1.5rem, 2.5vw, 1.875rem);

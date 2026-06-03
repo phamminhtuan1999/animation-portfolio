@@ -23,7 +23,7 @@ src/
   components/
     ui/                     # Generic, domain-agnostic primitives. Reusable anywhere,
                             #   know nothing about portfolio data.
-                            #   LocalClock, MagneticPill, Reveal, SectionHeader
+                            #   Annotation, LocalClock, MagneticPill, Reveal, SectionHeader
     layout/                 # Global chrome rendered once (nav / fixed dock).
                             #   NavHeader, MenuDock
     sections/               # Full-width page blocks that page.tsx stacks vertically.

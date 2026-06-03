@@ -1,18 +1,15 @@
 import { HISTORY } from "@/data/portfolio";
 import { Reveal } from "@/components/ui/Reveal";
-import { sectionStyles } from "@/components/ui/SectionHeader";
+import { SectionHeader } from "@/components/ui/SectionHeader";
 import styles from "./Timeline.module.css";
 
-/** Two-column career history. */
+/** Career history: display header over a centered ledger of roles. */
 export function Timeline() {
   return (
-    <Reveal className={sectionStyles.section} id="play">
-      <div className={styles.timeline}>
-        <div>
-          <div className={styles.eyebrow}>The long way round</div>
-          <h2 className={styles.title}>Where I&apos;ve been</h2>
-        </div>
-        <div>
+    <section className={styles.section} id="play">
+      <SectionHeader eyebrow="The long way round" title="Where I've *been.*" />
+      <Reveal as="div">
+        <div className={styles.list}>
           {HISTORY.map((h, i) => (
             <div className={styles.item} key={i}>
               <div>
@@ -23,7 +20,7 @@ export function Timeline() {
             </div>
           ))}
         </div>
-      </div>
-    </Reveal>
+      </Reveal>
+    </section>
   );
 }

@@ -38,6 +38,27 @@ export const revealVariants: Variants = {
 };
 
 /**
+ * Display-header cascade (section headers + closing CTA): the container
+ * staggers its children; each child rises + un-blurs on the elegant
+ * tween. Blur must TWEEN, never spring — springs overshoot into a
+ * negative blur radius (see wordChild).
+ */
+export const cascadeContainer: Variants = {
+  hidden: {},
+  visible: { transition: { staggerChildren: 0.1, delayChildren: 0.04 } },
+};
+
+export const blurRiseItem: Variants = {
+  hidden: { opacity: 0, y: 26, filter: "blur(7px)" },
+  visible: {
+    opacity: 1,
+    y: 0,
+    filter: "blur(0px)",
+    transition: { duration: 0.8, ease: easeElegant },
+  },
+};
+
+/**
  * Word-pull-up reveal for headlines. The container staggers each word
  * by 0.08s; each word rises + un-blurs on the slow-mo spring.
  */

@@ -1,22 +1,11 @@
-.timeline {
-  display: grid;
-  grid-template-columns: 0.8fr 1.6fr;
-  gap: 60px;
+.section {
+  padding: var(--pad-y) var(--pad-x);
 }
 
-.eyebrow {
-  font-size: 12px;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: var(--text-secondary);
-}
-
-.title {
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: var(--fs-h2);
-  line-height: 1.1;
-  margin: 0;
+/* The role ledger sits centered under the display header. */
+.list {
+  max-width: 860px;
+  margin: 0 auto;
 }
 
 .item {
@@ -50,9 +39,3 @@
   white-space: nowrap;
 }
 
-@media (max-width: 720px) {
-  .timeline {
-    grid-template-columns: 1fr;
-    gap: 24px;
-  }
-}

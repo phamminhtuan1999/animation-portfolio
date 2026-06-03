@@ -1,3 +1,7 @@
+.section {
+  padding: var(--pad-y) var(--pad-x);
+}
+
 .grid {
   display: grid;
   grid-template-columns: 1fr 1fr;

@@ -198,7 +198,12 @@ export function WorkLedger() {
   return (
     <section className={styles.section} id="work">
       <div className={styles.headWrap}>
-        <SectionHeader eyebrow="Selected work" title="Things I've shipped" count="(05)" />
+        <SectionHeader
+          eyebrow="Selected work"
+          title="Pro*jects*"
+          count={`(${String(PROJECTS.length).padStart(2, "0")})`}
+          note="Recent favourite *rectangles!!*"
+        />
       </div>
 
       <div ref={rowsRef} className={styles.rows}>

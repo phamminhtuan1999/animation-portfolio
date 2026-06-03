@@ -1,31 +1,84 @@
-.section {
-  padding: var(--pad-y) var(--pad-x);
-}
+/* =====================================================================
+   Section header — the shared editorial display head. Mirrors the closing
+   CTA's language: centered, one oversized serif line on heavy whitespace,
+   a quiet lead-in above, a mono count at the baseline, and an optional
+   hand-annotated sticker floating off the title's upper-right.
+   ===================================================================== */
 
 .head {
   display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  margin-bottom: 6vh;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  margin-bottom: clamp(48px, 9vh, 110px);
 }
 
 .eyebrow {
-  font-size: 12px;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
+  font-family: var(--font-interface);
+  font-size: var(--fs-small);
   color: var(--text-secondary);
+  margin-bottom: clamp(16px, 3vh, 34px);
 }
 
-.head h2 {
+.titleRow {
+  position: relative;
+  display: inline-block;
+}
+
+.title {
+  margin: 0;
   font-family: var(--font-display);
   font-weight: 400;
-  font-size: var(--fs-h2);
-  margin: 0;
-  letter-spacing: -0.01em;
+  font-size: var(--fs-display-lg);
+  line-height: 0.98;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
 }
 
+.title em {
+  font-style: italic;
+}
+
+/* Mono count tucked just under the title's baseline, in the accent ink. */
 .count {
   font-family: var(--font-mono);
-  font-size: 14px;
-  color: var(--text-secondary);
+  font-size: clamp(0.875rem, 1.7vw, 1.375rem);
+  color: var(--accent-green-ink);
+  margin-left: 0.4em;
+  position: relative;
+  top: 0.5em;
+}
+
+/* ---------- Annotated aside ---------- */
+
+/* Positioning wrapper only — the Annotation animates scale/rotate inside,
+   so the CSS translate here never fights framer's transform. */
+.noteSlot {
+  position: absolute;
+  top: 0;
+  right: 0;
+  /* Past the title's right edge and clear of the centered eyebrow, so the
+     arrow points down-left at the title without crossing the lead-in. */
+  transform: translate(56%, -80%);
+  pointer-events: none;
+}
+
+/* ---------- Narrow viewports ---------- */
+
+/* Below the deck's mobile breakpoint the floating aside collides with the
+   centered eyebrow / wrapped title — drop it. */
+@media (max-width: 880px) {
+  .noteSlot {
+    display: none;
+  }
+}
+
+@media (max-width: 720px) {
+  .head {
+    margin-bottom: 44px;
+  }
+
+  .title {
+    font-size: clamp(2.5rem, 13vw, 4.5rem);
+  }
 }

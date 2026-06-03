@@ -24,6 +24,14 @@
   pointer-events: auto;
 }
 
+/* The nav links travel as one unit through the links ⇄ Menu swap; the
+   group repeats the dock's gap so spacing reads as a single row. */
+.linkGroup {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
 .orb {
   display: grid;
   place-items: center;
@@ -127,7 +135,8 @@
   /* Footer zone packs the expanded menu plus the back-to-top square onto
      a narrow row; tighten the rhythm so nothing clips the edges. The
      dock's layout spring animates the reflow as the zone changes. */
-  .dockWrap[data-zone="footer"] .dock {
+  .dockWrap[data-zone="footer"] .dock,
+  .dockWrap[data-zone="footer"] .linkGroup {
     gap: 6px;
   }
 
