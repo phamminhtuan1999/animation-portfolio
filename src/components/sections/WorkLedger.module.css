@@ -14,7 +14,12 @@
   --split: 38%;
   /* Card geometry: inset from the viewport on every edge. Each row is one
      viewport of scroll, and the cards stack — later ones cover earlier. */
-  --card-top: clamp(72px, 8vh, 100px); /* clears the fixed header + badges */
+  /* Must clear the fixed header (~60px) AND leave room for the badge row to
+     sit flush ABOVE the card (one badge height), not on the card art. */
+  --card-top: clamp(104px, 9vh, 124px);
+  /* Badge height — also the offset that lands the badge's bottom on the card
+     top edge. Shrinks on mobile (see breakpoint). */
+  --badge-h: 30px;
   --card-bottom: clamp(96px, 12vh, 132px); /* clears the floating dock */
   --card-h: calc(100svh - var(--card-top) - var(--card-bottom));
   --row-h: 100svh;
@@ -230,11 +235,17 @@
 }
 
 /* Each lane gets its project index as `--i` from the TSX: it runs from its
-   row's top edge to the end of the list and owns a fixed horizontal slot
-   (01 rightmost). */
+   row's top edge down to the moment the LAST card is fully pinned, and owns a
+   fixed horizontal slot (01 rightmost).
+
+   The bottom stops `row-h - card-top` above the deck's end — i.e. at the point
+   where the last card sits flush under the badge stack (deck progress = 1).
+   That's where every badge releases its sticky pin, so as the deck scrolls
+   away the whole stack rides up with the last card instead of staying frozen
+   at the top of the viewport over the next section. */
 .lane {
   position: absolute;
-  bottom: 0;
+  bottom: calc(var(--row-h) - var(--card-top));
   top: calc(var(--i) * var(--row-h) - 16px);
   right: calc(14px + var(--i) * 44px);
   width: 36px;
@@ -242,13 +253,18 @@
 
 .badge {
   position: sticky;
-  /* Sit at the card's top edge so cleared badges stack along its top-right. */
-  top: var(--card-top);
+  /* Pin so the badge's bottom edge sits flush on the card's top edge — the
+     cleared badges stack along the top-right and stay attached to the card
+     (no gap). The offset equals the badge height, so badge-bottom lands exactly
+     at --card-top. The 66px floor keeps the badge clear of the ~60px fixed
+     header (it only bites if --card-top leaves no room — see the breakpoint,
+     which widens --card-top on mobile so the band fits below the header). */
+  top: max(66px, calc(var(--card-top) - var(--badge-h)));
   display: flex;
   align-items: center;
   justify-content: center;
   width: 36px;
-  height: 30px;
+  height: var(--badge-h);
   background: var(--accent-green);
   color: var(--text-primary);
   font-family: var(--font-mono);
@@ -263,8 +279,12 @@
 @media (max-width: 880px) {
   .rows {
     --gutter: 12px;
-    /* Tighter insets on phones so the taller stacked card still fits. */
-    --card-top: clamp(56px, 7vh, 72px);
+    /* Smaller badges on phones. */
+    --badge-h: 23px;
+    /* Wide enough that a badge band (floor 66px + 23px badge) clears the ~60px
+       fixed header and lands flush on the card top — instead of the badges
+       dropping onto the card's text. --card-bottom stays tight for the dock. */
+    --card-top: clamp(90px, 13vh, 104px);
     --card-bottom: clamp(64px, 9vh, 84px);
   }
 
@@ -323,7 +343,6 @@
 
   .badge {
     width: 27px;
-    height: 23px;
     font-size: 10px;
   }
 

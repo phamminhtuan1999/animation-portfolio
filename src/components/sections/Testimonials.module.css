@@ -1,25 +1,159 @@
+/* =====================================================================
+   Testimonials — "Kind words." infinite testimonial carousel.
+   Heading + count sit left; prev/next controls ride the baseline right.
+   The rail bleeds to the window edges and loops seamlessly; the header
+   and the rail's left edge carry the page gutter so card 01 aligns with
+   the heading.
+   ===================================================================== */
+
 .section {
-  padding: var(--pad-y) var(--pad-x);
+  /* Card geometry — measured back out of the DOM by the component, so these
+     can stay fully responsive. */
+  --card-w: clamp(320px, 30vw, 420px);
+  --card-h: 340px;
+  --card-gap: clamp(16px, 1.6vw, 24px);
+
+  padding-block: var(--pad-y);
+  /* No horizontal section padding — the rail bleeds full-width. `clip` (not
+     `hidden`) so it never silently flips an ancestor's overflow-y to auto and
+     breaks sticky elsewhere; the vertical reveal stays visible. */
+  overflow-x: clip;
 }
 
-.grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 28px;
+/* ---------- Header: heading left, controls bottom-right ---------- */
+
+.head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 32px;
+  padding-inline: var(--pad-x);
+  margin-bottom: clamp(40px, 7vh, 80px);
 }
+
+.eyebrow {
+  display: block;
+  font-family: var(--font-interface);
+  font-size: var(--fs-small);
+  color: var(--text-secondary);
+  margin-bottom: clamp(12px, 2vh, 22px);
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: var(--fs-display-lg);
+  line-height: 0.98;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+}
+
+.title em {
+  font-style: italic;
+}
+
+/* Mono count tucked at the title's baseline, in the accent ink. */
+.count {
+  font-family: var(--font-mono);
+  font-size: clamp(0.875rem, 1.7vw, 1.375rem);
+  color: var(--accent-green-ink);
+  margin-left: 0.4em;
+  position: relative;
+  top: 0.5em;
+}
+
+/* ---------- Prev / next controls ---------- */
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+  /* Nudge the round buttons onto the title's baseline. */
+  padding-bottom: 0.35em;
+}
+
+.navBtn {
+  width: 52px;
+  height: 52px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: background var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out);
+}
+
+.navBtn:hover {
+  background: var(--bg-ink);
+  border-color: var(--bg-ink);
+  color: var(--text-inverse);
+}
+
+.navBtn:active {
+  transform: scale(0.94);
+}
+
+.chev {
+  width: 20px;
+  height: 20px;
+}
+
+/* ---------- Rail ---------- */
+
+.viewport {
+  /* Card 01 starts at the gutter, aligned under the heading; the rail then
+     bleeds off the right edge (clipped by the section). */
+  padding-inline-start: var(--pad-x);
+}
+
+.track {
+  display: flex;
+  gap: var(--card-gap);
+  width: max-content;
+  will-change: transform;
+}
+
+/* ---------- Card ---------- */
 
 .card {
+  flex: 0 0 var(--card-w);
+  width: var(--card-w);
+  height: var(--card-h);
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: clamp(28px, 2.4vw, 40px);
   background: var(--bg-elevated);
-  border: 1px solid var(--border-light);
-  border-radius: var(--radius-md);
+  border: 1px solid rgba(26, 26, 26, 0.06);
+  border-radius: 28px;
   box-shadow: var(--shadow-card);
-  padding: 32px;
+}
+
+.mark {
+  width: 40px;
+  height: auto;
+  color: var(--accent-green-ink);
+  opacity: 0.16;
 }
 
 .quote {
+  margin: 0;
   font-family: var(--font-display);
-  font-size: 24px;
-  line-height: 1.35;
+  font-size: clamp(1.25rem, 1.5vw, 1.6rem);
+  line-height: 1.4;
+  color: var(--text-primary);
+  /* `justify-content: space-between` on the card pins the author row to the
+     bottom; this lets the quote breathe in the space that remains. */
 }
 
 .quote em {
@@ -30,38 +164,69 @@
 .who {
   display: flex;
   align-items: center;
-  gap: 12px;
-  margin-top: 26px;
+  gap: 14px;
+  margin: 0;
 }
 
 .avatar {
-  width: 40px;
-  height: 40px;
-  border-radius: 999px;
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  border-radius: var(--radius-pill);
   background: var(--bg-ink);
   color: var(--text-inverse);
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.meta {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
 }
 
 .name {
-  font-size: 14px;
+  font-size: var(--fs-small);
   font-weight: 600;
+  color: var(--text-primary);
 }
 
 .role {
-  font-size: 12px;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  font-size: var(--fs-meta);
   color: var(--text-secondary);
-  margin-top: 1px;
 }
 
+.arrow {
+  color: var(--accent-green-ink);
+}
+
+/* ---------- Narrow viewports ---------- */
+
 @media (max-width: 720px) {
-  .grid {
-    grid-template-columns: 1fr;
+  .section {
+    /* One card fills the content width with a peek of the next; gutter stays
+       at --pad-x so card 01 still aligns under the heading. */
+    --card-w: calc(100vw - var(--pad-x) - 40px);
+    --card-h: 320px;
+    --card-gap: 16px;
+  }
+
+  .head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 24px;
+  }
+
+  .controls {
+    padding-bottom: 0;
+  }
+
+  .title {
+    font-size: clamp(2.5rem, 13vw, 4.5rem);
   }
 }
