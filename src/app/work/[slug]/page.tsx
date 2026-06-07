@@ -26,9 +26,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const project = PROJECTS.find((p) => p.slug === slug);
   if (!project) return {};
   const name = project.title.split("—")[0].trim();
+  // Root layout supplies the "%s — Tuan Pham" title template + canonical base.
   return {
-    title: `${name} — Studio Portfolio`,
+    title: name,
     description: project.blurb,
+    alternates: { canonical: `/work/${slug}` },
   };
 }
 

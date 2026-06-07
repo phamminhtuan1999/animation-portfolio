@@ -10,7 +10,7 @@ export function NavHeader() {
   return (
     <header className={styles.nav}>
       <a className={styles.logo} href="#top">
-        Studio Portfolio
+        Tuan Pham
       </a>
       <div className={styles.status}>
         <LocalClock />

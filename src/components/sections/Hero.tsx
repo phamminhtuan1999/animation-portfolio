@@ -47,7 +47,7 @@ export function Hero() {
   return (
     <section className={styles.hero} id="top">
       <h1 className={styles.h1}>
-        <WordReveal text="I want to make design *fun* again." />
+        <WordReveal text="I make slow systems *fast* without breaking things." />
       </h1>
       <motion.p
         className={styles.sub}
@@ -55,9 +55,10 @@ export function Hero() {
         animate={{ opacity: 1, y: 0 }}
         transition={{ ...slowMoSpring, delay: 0.6 }}
       >
-        Hello. Don&apos;t you want to know more? I&apos;m a developer by
-        training, designer by obsession — I solo-designed an MVP in six weeks
-        that raised ₹10,00,000 in its first quarter.
+        Hello, I&apos;m Tuan — a Senior Backend Engineer with 4+ years building
+        high-availability systems for government, healthcare, and e-commerce. I
+        work mostly in Node.js (NestJS) and .NET 8 on AWS, and I once cut API
+        latency by 75%. AWS Certified Solutions Architect.
       </motion.p>
       <motion.div
         className={styles.scroll}

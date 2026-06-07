@@ -42,11 +42,12 @@ function Chevron({ dir }: { dir: "left" | "right" }) {
 }
 
 /**
- * "Kind words." — an infinite, auto-scrolling testimonial carousel. Heading and
- * count sit left; the prev/next controls ride the heading's baseline on the
- * right. The rail bleeds off the window edges, auto-advances every 3s, pauses
- * while the pointer is over it, and loops seamlessly via a tripled array.
- * `*word*` segments in a quote render as italic accent emphasis.
+ * "By the numbers." — an infinite, auto-scrolling carousel of measured impact
+ * (the card shape that once held testimonials). Heading and count sit left; the
+ * prev/next controls ride the heading's baseline on the right. The rail bleeds
+ * off the window edges, auto-advances every 3s, pauses while the pointer is over
+ * it, and loops seamlessly via a tripled array. `*word*` segments in a metric
+ * render as italic accent emphasis; `av` is the headline figure in the badge.
  */
 export function Testimonials() {
   const reduce = useReducedMotion();
@@ -135,9 +136,9 @@ export function Testimonials() {
         viewport={{ once: true, margin: "0px 0px -15% 0px" }}
       >
         <motion.div className={styles.heading} variants={blurRiseItem}>
-          <span className={styles.eyebrow}>From people I&rsquo;ve worked with</span>
+          <span className={styles.eyebrow}>Measured impact, pulled from the work</span>
           <h2 className={styles.title}>
-            Kind <em>words.</em>
+            By the <em>numbers.</em>
             <span className={styles.count}>({String(N).padStart(2, "0")})</span>
           </h2>
         </motion.div>
@@ -146,7 +147,7 @@ export function Testimonials() {
           <button
             type="button"
             className={styles.navBtn}
-            aria-label="Previous testimonial"
+            aria-label="Previous metric"
             onClick={() => go(-1)}
           >
             <Chevron dir="left" />
@@ -154,7 +155,7 @@ export function Testimonials() {
           <button
             type="button"
             className={styles.navBtn}
-            aria-label="Next testimonial"
+            aria-label="Next metric"
             onClick={() => go(1)}
           >
             <Chevron dir="right" />
@@ -171,7 +172,7 @@ export function Testimonials() {
         onMouseEnter={() => (pausedRef.current = true)}
         onMouseLeave={() => (pausedRef.current = false)}
         aria-roledescription="carousel"
-        aria-label="What people say"
+        aria-label="Impact metrics"
       >
         <div
           ref={trackRef}

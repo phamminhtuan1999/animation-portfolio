@@ -1,7 +1,7 @@
 /**
- * Portfolio content. Sample copy faithful to the brand's first-person,
- * playful voice. Project canvases render placeholder device mockups —
- * swap in real case-study art when available.
+ * Portfolio content for Minh Tuan Pham (Tuan) — Senior Backend Engineer.
+ * Sourced from his résumé (docs/TuanPhamSWE.pdf). Project canvases render
+ * placeholder device mockups — swap in real screenshots when available.
  */
 
 export interface Project {
@@ -16,7 +16,7 @@ export interface Project {
   tint: string;
   /** One-paragraph summary shown in the ledger's text column. */
   blurb: string;
-  /** Accordion contents. */
+  /** Accordion contents. Repurposed here as the project's tech stack. */
   discipline: string;
   role: string;
   timeline: string;
@@ -30,93 +30,75 @@ export interface Project {
 export const PROJECTS: Project[] = [
   {
     idx: "01",
-    slug: "superreply",
-    year: "2024",
-    title: "Superreply — MVP for an Instagram engagement automation platform",
-    headline: "Designing the *end-to-end MVP* for an automated social engagement platform.",
+    slug: "government-disclosure-system",
+    year: "2022",
+    title: "Government Disclosure System — secure financial filing for state-level transactions",
+    headline: "Architecting a *high-security* financial disclosure platform for government.",
     tint: "#1A1A1A",
     blurb:
-      "Designed an Instagram automation platform for creators and small businesses, driving ₹10,00,000+ in first-quarter revenue.",
-    discipline: "End-to-end B2C SaaS",
-    role: "Founding product designer (and everything design)",
-    timeline: "6 weeks for the MVP",
+      "Led backend development of a high-security financial filing system for a U.S. government disclosure platform — stateless authorization, complex audit trails, and compliance for state-level financial transactions.",
+    discipline: ".NET 8 · C# · Razor Pages · EF Core · SQL Server",
+    role: "Senior Software Engineer — backend architecture & delivery",
+    timeline: "Oct 2022 – Present · 10-person team",
     intro:
-      "Superreply helps creators and small businesses manage and automate responses to Instagram comments and messages at scale. I joined as the founding product designer — in practice, all of design: research, flows, brand, and the interface itself.",
+      "The Government Disclosure System lets a U.S. government Financial Transactions Team create, validate, and submit receipts, invoices, and filings. I architected the core Web APIs and led backend development of the high-security filing flow, integrating stateless authorization with complex audit trails to keep state-level financial transactions compliant.",
     outcome:
-      "The MVP shipped in six weeks and drove ₹10,00,000+ in first-quarter revenue. Rule-based automation that competitors made technical became a guided, five-step flow — non-technical creators launch their first automation in under ten minutes.",
+      "Compliance-ready validation rules, audit logging, and secure access patterns improved data integrity and unlocked downstream auditing and public-search use cases. Reliable EF Core migrations kept schema changes safe across environments, and a background job queue absorbed asynchronous post-filing processing.",
     device: "laptop",
   },
   {
     idx: "02",
-    slug: "enterprise-workflows",
-    year: "2025",
-    title: "Enterprise Workflows — designing how AI supports decision-making",
-    headline: "Designing how *AI supports decision-making* in enterprise workflows.",
+    slug: "healthcare-management-system",
+    year: "2023",
+    title: "Healthcare Management System — multi-tenant platform for hospitals & clinics",
+    headline: "Cutting healthcare API responses *from 6s to 1.5s* across a multi-tenant cloud.",
     tint: "#2E5E1E",
     blurb:
-      "Explored 3 AI-assisted flows for enterprise project management, sprint alignment, resource lookup, and report generation, with 5+ practical AI use cases embedded directly into each interaction.",
-    discipline: "Webapp, data-rich dashboard, AI-assisted design, design system",
-    role: "Product designer — flows, systems, prototypes",
-    timeline: "8 weeks, three iteration cycles",
+      "Engineered event-driven NestJS microservices for a Philippines-government healthcare ecosystem of hospitals and clinics — Redis caching and PostgreSQL optimization cut response times from 6s to 1.5s at 99.9% uptime.",
+    discipline: "NestJS · PostgreSQL · Redis · AWS · ReactJS",
+    role: "Senior Backend Engineer — microservices & cloud",
+    timeline: "Jun 2023 – Present · 30-person team",
     intro:
-      "An exploration of how AI should show up inside enterprise project management — not a chatbot bolted to a corner, but assistance embedded directly into the flows people already run: sprint alignment, resource lookup, and report generation.",
+      "A multi-tenant healthcare platform supporting hospital and clinic systems for a Philippines-government ecosystem. I built the backend as NestJS microservices in a modular architecture, with event-driven services over PostgreSQL and Redis for real-time, fault-tolerant data synchronization across tenants.",
     outcome:
-      "Three AI-assisted flows with five-plus practical use cases, each grounded in a real task rather than a demo. The interaction patterns hardened into a reusable design-system layer for data-rich dashboards.",
+      "Redis caching and PostgreSQL optimization cut response times from 6 seconds to 1.5 — and the platform ran end-to-end on AWS (EC2, RDS, S3, CloudWatch, SNS) with automated scaling holding 99.9% uptime.",
     device: "laptop",
   },
   {
     idx: "03",
-    slug: "contextual-ai-editing",
-    year: "2026",
-    title: "Contextual AI editing for documents — iOS system architecture",
-    headline: "Putting *AI editing* inside the text-selection gesture on iOS.",
+    slug: "ipts-tax-management-system",
+    year: "2023",
+    title: "IPTS — tax management system for U.S. tax users",
+    headline: "Stabilizing a *production tax platform* through its release and beyond.",
     tint: "#3A3A3A",
     blurb:
-      "Designed a selection-triggered AI editing layer for Google Docs mobile, embedding Gemini directly into the text selection gesture to reduce friction and keep users in flow.",
-    discipline: "Mobile AI, contextual UX, interaction design",
-    role: "Interaction designer — concept to spec",
-    timeline: "4 weeks of focused exploration",
+      "Hardened backend features and complex tax-billing calculations for a U.S.-government tax management system during its production release — .NET Core, SQL Server, and event-driven microservices on Azure.",
+    discipline: ".NET Core · SQL Server · Azure · Angular 13",
+    role: "Backend Engineer — features & stabilization",
+    timeline: "Oct 2022 – May 2023 · 15-person team",
     intro:
-      "A selection-triggered AI editing layer for Google Docs on iOS. Instead of a separate assistant panel, Gemini lives inside the text-selection gesture itself — the moment of intent — so edits happen without leaving the document.",
+      "IPTS is a tax management system serving U.S. tax users. I joined during the production release phase, focused on backend enhancements and bug resolution to keep the system stable and performant under real tax-season load.",
     outcome:
-      "A concept-to-spec interaction model that reduces an edit to a single gesture and keeps writers in flow, mapped against the real constraints of a mobile editing surface.",
-    device: "phone",
-  },
-  {
-    idx: "04",
-    slug: "flexd",
-    year: "2025",
-    title: "Flex'd — visual concept design & exploration",
-    headline: "A visual language that *bends without breaking*.",
-    tint: "#5BA91F",
-    blurb:
-      "Visual concept design and exploration for a flexible-living brand — art direction, motion studies, and a design language that bends without breaking.",
-    discipline: "Brand, visual design, motion",
-    role: "Visual designer",
-    timeline: "3 weeks, end to end",
-    intro:
-      "Visual concept design for a flexible-living brand: art direction, motion studies, and a design language built around soft geometry, lime-on-ink contrast, and type that stretches with the layout.",
-    outcome:
-      "Three weeks from moodboard to a complete visual kit — logo behavior, motion principles, and layout templates ready to apply to product.",
+      "Delivered backend features supporting multiple tax-billing types — handling complex financial logic in .NET Core and SQL Server — while tightening stability and performance through the critical release window.",
     device: "laptop",
   },
   {
-    idx: "05",
-    slug: "speakaboo",
-    year: "2025",
-    title: "Speakaboo — assistive-tech research project",
-    headline: "Hearing the world through *spatial audio*.",
-    tint: "#222222",
+    idx: "04",
+    slug: "tier-1-retail-platform",
+    year: "2020",
+    title: "Tier-1 Retail Platform — e-commerce backend at catalogue scale",
+    headline: "Keeping a *12,000+ SKU* retail catalogue fast under peak-traffic surges.",
+    tint: "#5BA91F",
     blurb:
-      "Co-led research and experience design for Speakaboo, a voice-based mobile app helping blind and low-vision users understand their surroundings through spatial audio and custom iOS Shortcuts.",
-    discipline: "UX research, mobile, accessibility, voice interaction",
-    role: "UX research co-lead",
-    timeline: "12 weeks alongside Benvision",
+      "Built and optimized .NET Core backend workflows for a Tier-1 retail website spanning 12,000+ SKUs — distributed caching, search indexing, and content delivery that earned first-page Google rankings.",
+    discipline: ".NET Core · ElasticSearch · Redis · SQL Server",
+    role: ".NET Developer — backend workflows & performance",
+    timeline: "Oct 2020 – Sep 2022 · Mobile World Group",
     intro:
-      "Speakaboo is a voice-based mobile app helping blind and low-vision users understand their surroundings through spatial audio and custom iOS Shortcuts. I co-led research and experience design alongside Benvision.",
+      "A Tier-1 retail website with an e-commerce catalogue of 12,000+ SKUs. I engineered the .NET Core backend workflows behind it, integrating ElasticSearch and Redis for distributed caching and rapid search indexing to offload the primary SQL Server databases during peak traffic.",
     outcome:
-      "Twelve weeks of research with the community shaped a voice-first interaction model — hold-to-ask, spatially placed answers — that treats hearing, not the screen, as the primary interface.",
-    device: "phone",
+      "Refactored transaction modules enforced strict consistency between inventory and checkout, the system held stable through peak-traffic surges, and optimized server-side response and content-delivery structures earned first-page Google rankings with increased organic traffic.",
+    device: "laptop",
   },
 ];
 
@@ -128,22 +110,48 @@ export interface Quote {
   av: string;
 }
 
+/**
+ * "By the numbers" — measured impact pulled straight from the résumé. The
+ * carousel that once held testimonials now surfaces real engineering outcomes;
+ * `av` is the headline metric shown in the badge, `role` the supporting stack.
+ */
 export const QUOTES: Quote[] = [
-  { q: "She shipped our MVP in six weeks and made the whole thing feel *effortless*.", name: "Anubhav Agarwal", role: "Founder · Superreply", av: "AA" },
-  { q: "Rare to find someone who codes *and* has this kind of taste.", name: "Marco Nobel", role: "Founder · Fuse Living", av: "MN" },
-  { q: "Turned a messy brief into a flow our users actually *understood*.", name: "Payaswini K Rao", role: "Growth Manager · ScoreLeap", av: "PR" },
-  { q: "Calm under pressure and obsessed with the details that *matter*.", name: "Nandesh Goudar", role: "Country Director · AIESEC", av: "NG" },
+  {
+    q: "Cut API latency by *75%* through strategic caching and query optimization across high-volume systems.",
+    name: "Performance at scale",
+    role: "Distributed, high-availability systems",
+    av: "75%",
+  },
+  {
+    q: "Brought healthcare API responses *from 6s down to 1.5s* with Redis caching and PostgreSQL tuning.",
+    name: "Healthcare platform",
+    role: "NestJS microservices · AWS",
+    av: "1.5s",
+  },
+  {
+    q: "Held *99.9% uptime* on multi-tenant AWS deployments with automated scaling and proactive monitoring.",
+    name: "Reliability",
+    role: "EC2 · RDS · CloudWatch · SNS",
+    av: "99.9%",
+  },
+  {
+    q: "Kept a Tier-1 retail catalogue of *12,000+ SKUs* stable through peak-traffic surges.",
+    name: "E-commerce at volume",
+    role: ".NET Core · ElasticSearch · Redis",
+    av: "12k+",
+  },
 ];
 
 export interface HistoryItem {
   org: string;
   role: string;
   when: string;
+  /** Optional aside rendered as a lime accent after the role. */
+  note?: string;
 }
 
 export const HISTORY: HistoryItem[] = [
-  { org: "The Peaces Collective", role: "Design Intern", when: "Summer 2025" },
-  { org: "SuperReply", role: "Founding Product Designer", when: "May 2024" },
-  { org: "Speakaboo (Benvision)", role: "UX Research Apprenticeship", when: "Mar 2025" },
-  { org: "IQVIA", role: "Associate Software Developer", when: "2022 — 2024" },
+  { org: "Datahouse Asia", role: "Senior Software Engineer", when: "Oct 2022 — Present" },
+  { org: "Mobile World Group", role: ".NET Developer", when: "Oct 2020 — Sep 2022" },
+  { org: "HCM University of Technology", role: "B.S. Software Technology", when: "Scholarship" },
 ];

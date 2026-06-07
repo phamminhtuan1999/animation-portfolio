@@ -202,7 +202,7 @@ export function WorkLedger() {
           eyebrow="Selected work"
           title="Pro*jects*"
           count={`(${String(PROJECTS.length).padStart(2, "0")})`}
-          note="Recent favourite *rectangles!!*"
+          note="Shipped to *production*."
         />
       </div>
 
