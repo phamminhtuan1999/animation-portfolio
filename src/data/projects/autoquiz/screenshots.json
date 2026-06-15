@@ -1,0 +1,78 @@
+{
+  "note": "Captured 2026-06-15 via portfolio/capture-screenshots.mjs driving the local AutoQuiz dev server (http://localhost:3001) with headless Chrome (puppeteer-core). Signed in with the email/password test profile, then captured each surface full-page at 1440px (deviceScaleFactor 2) in light AND dark mode. Files live in portfolio/generated/screenshots/. The dark variant of each shot is the same filename with a '-dark' suffix.",
+  "status": "captured",
+  "capturedAt": "2026-06-15",
+  "viewport": "1440x900 @2x, fullPage",
+  "themes": ["light", "dark"],
+  "screenshots": [
+    {
+      "title": "Landing page",
+      "path": "screenshots/01-landing.png",
+      "pathDark": "screenshots/01-landing-dark.png",
+      "route": "/",
+      "description": "The marketing landing: 'Turn Boring PDFs into Playful Quizzes' hero with a 3D book canvas, an inline try-it uploader, a course-catalog showcase, progress-tracking demo, testimonials, and a closing CTA.",
+      "recommendedPlacement": "hero / case-study top",
+      "caption": "A playful, gamified pitch — upload any document and turn it into an interactive quiz game."
+    },
+    {
+      "title": "PDF uploader & quiz generator",
+      "featured": true,
+      "path": "screenshots/02-uploader.png",
+      "pathDark": "screenshots/02-uploader-dark.png",
+      "route": "/ (signed in)",
+      "description": "The core generation card: drop a PDF, choose 1–50 questions and a difficulty (Easy → Extreme), then Generate Quiz or launch Cram Mode — all extracted client-side before the credit-gated server action runs.",
+      "recommendedPlacement": "features (core flow)",
+      "caption": "One upload → a takeable, auto-scored quiz; difficulty and question count are user-controlled."
+    },
+    {
+      "title": "Mock Exam Center",
+      "featured": true,
+      "path": "screenshots/05-mock-exam.png",
+      "pathDark": "screenshots/05-mock-exam-dark.png",
+      "route": "/dashboard/mock-exam",
+      "description": "The premium tier hub: shows the 5-credit cost (30 MCQs + 2 essays), a Create New Mock Exam card (1–5 PDFs, 60-minute timer, AI-graded essays), and exam history.",
+      "recommendedPlacement": "features (flagship)",
+      "caption": "A full 60-minute mock final with AI-graded, rubric-scored essays — the strongest applied-AI surface."
+    },
+    {
+      "title": "Create a mock exam",
+      "path": "screenshots/06-mock-exam-new.png",
+      "pathDark": "screenshots/06-mock-exam-new-dark.png",
+      "route": "/dashboard/mock-exam/new",
+      "description": "The exam builder: title, a multi-PDF selector (1–5 documents, client-side extraction), exam difficulty, guidelines, and a 'How It Works' breakdown of what the AI produces and grades.",
+      "recommendedPlacement": "features",
+      "caption": "Combine several lecture PDFs into one timed exam; the AI distributes 30 questions across them."
+    },
+    {
+      "title": "Dashboard — credits & quiz history",
+      "featured": true,
+      "path": "screenshots/03-dashboard.png",
+      "pathDark": "screenshots/03-dashboard-dark.png",
+      "route": "/dashboard",
+      "description": "The authenticated home: live credit balance, Buy Credits / Mock Exams / Leaderboards actions, and the full saved-quiz history backed by Supabase.",
+      "recommendedPlacement": "features / overview",
+      "caption": "Credit-metered usage and persistent history — every generation is saved and re-takeable."
+    },
+    {
+      "title": "Campus & global leaderboards",
+      "path": "screenshots/04-leaderboard.png",
+      "pathDark": "screenshots/04-leaderboard-dark.png",
+      "route": "/dashboard/leaderboard",
+      "description": "Weekly Global Rankings plus a campus-filtered board (by the user's university), aggregated from per-question attempts with accuracy and questions-answered counts.",
+      "recommendedPlacement": "results / engagement",
+      "caption": "A retention loop: set your university and compete with classmates on weekly study volume."
+    },
+    {
+      "title": "Email/password sign-in",
+      "path": "screenshots/09-login-modal.png",
+      "route": "/ (auth modal)",
+      "description": "The Supabase-auth modal (email/password, with Google OAuth available), styled in the claymorphism design system.",
+      "recommendedPlacement": "architecture / auth",
+      "caption": "Supabase Auth gates the credit-metered features; server actions re-verify the session on every call."
+    }
+  ],
+  "notCaptured": [
+    "Generated quiz / Cram results / graded mock-exam results pages — these require running a paid Gemini generation against a freshly uploaded PDF (file-upload + credit spend), which the headless capture flow does not perform. The /dashboard/cram route redirects to the dashboard when no cram session is active, so it is intentionally not included."
+  ],
+  "howToRecapture": "Ensure the AutoQuiz dev server is running (Node 20+, e.g. nvm v24), then: npm i --no-save puppeteer-core && PATH=\"$HOME/.nvm/versions/node/v24.14.0/bin:$PATH\" node portfolio/capture-screenshots.mjs http://localhost:3001 <email> <password>"
+}

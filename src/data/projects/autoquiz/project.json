@@ -1,0 +1,358 @@
+{
+  "projectName": "AutoQuiz",
+  "slug": "autoquiz",
+  "tagline": "Turn any PDF into AI-generated quizzes, cram sheets, and rubric-graded mock exams — in seconds.",
+  "status": "MVP feature-complete, in active development (pre-launch)",
+  "role": "Solo Full-Stack & Applied AI Engineer — sole contributor across product, architecture, AI integration, backend, frontend, payments, and design system",
+  "duration": "Iterative solo build, Nov 2025 – Jun 2026 (18 commits); agent-assisted development",
+  "links": {
+    "github": "https://github.com/phamminhtuan1999/autoquiz"
+  },
+  "summary": {
+    "oneLinePitch": "AutoQuiz turns uploaded PDFs into three tiers of AI-generated study material — auto-graded multiple-choice quizzes, rapid 'cram' sheets, and full timed mock exams with rubric-graded essays — on a credit-metered SaaS backed by Google Gemini, Supabase, and Stripe.",
+    "problem": "Students preparing from dense lecture notes and textbooks have no fast way to turn that material into active-recall practice. Hand-making quizzes, flashcards, and practice exams is slow, and pasting pages into a generic chatbot yields unstructured output that can't be graded, retaken, scored against a rubric, or tracked over time.",
+    "solution": "A Next.js 16 + Supabase web app that extracts PDF text in the browser and sends it to Google Gemini behind a credit-gated server-action layer. It returns schema-validated, structured study material across three priced tiers — a 1-credit multiple-choice quiz (difficulty easy → extreme), a 3-credit Cram Mode (10 'golden nugget' summaries + 20 blitz flashcards), and a 5-credit Mock Exam (30 MCQs + 2 AI-graded rubric essays, timed). Output is persisted, taken/graded in-app, and feeds weekly campus and global leaderboards. Credits are sold via Stripe Checkout with webhook-confirmed, idempotent crediting.",
+    "impact": "Compresses 'I have 80 pages to study' into minutes of generated, gradeable practice — with difficulty control, AI essay grading and personalized feedback, and a competitive leaderboard — wrapped in a playful, gamified UX and monetized with prepaid Stripe credits."
+  },
+  "targetUsers": [
+    "University and high-school students converting lecture notes, slides, and textbook chapters into practice questions",
+    "Exam-cramming learners who need high-yield review and realistic timed practice the night before a test",
+    "Self-directed learners turning any PDF (manuals, papers, course readers) into active-recall drills",
+    "Study groups and classmates competing on weekly campus / global leaderboards"
+  ],
+  "techStack": {
+    "frontend": [
+      "Next.js 16 (App Router, React Server Components)",
+      "React 19",
+      "TypeScript (strict mode)",
+      "Tailwind CSS v4 (@theme inline tokens)",
+      "next-themes (system/light/dark with a custom claymorphism design system)",
+      "pdfjs-dist (client-side, in-browser PDF text extraction)",
+      "useTransition-driven async UI with progress states"
+    ],
+    "backend": [
+      "Next.js Server Actions ('use server') as the trust boundary for all AI generation",
+      "Next.js 16 proxy.ts middleware (renamed from middleware.ts) refreshing the Supabase auth session on every request",
+      "Route Handlers (runtime=nodejs) for Stripe checkout, Stripe webhooks, auth callback, and mock-exam APIs",
+      "Compensating-write pattern: insert AI result, then deduct credits, and delete the row if the deduction fails"
+    ],
+    "database": [
+      "Supabase Postgres (Row Level Security on every table)",
+      "SECURITY DEFINER RPCs for atomic credit mutations (add_credits / deduct_credit / deduct_credits with balance guards)",
+      "5 tables (profiles, quizzes, payment_events, question_attempts, mock_exams); quizzes.questions JSONB reused as generic AI-output storage",
+      "Idempotent, re-runnable schema (guarded create-if-not-exists + do-$$ blocks) and a handle_new_user trigger granting 3 free credits"
+    ],
+    "ai": [
+      "Google Gemini (via @google/generative-ai)",
+      "Dynamic model selection: queries the live Google models endpoint and picks the first available from a preference list (gemini-3.0-flash, gemini-3.0-flash-lite, …), cached per process",
+      "Structured-JSON contract: prompt demands raw JSON, response is stripped of code fences then JSON.parse'd",
+      "Shape validation on parse (exact MCQ/essay counts, correctAnswer ∈ options) with typed errors",
+      "AI rubric grading: essays scored per-criterion with feedback, plus a personalized strengths/weaknesses/next-steps report"
+    ],
+    "infrastructure": [
+      "Next.js app (Vercel-style deployment)",
+      "Supabase (managed Postgres, Auth, RLS)",
+      "Stripe (hosted Checkout + signed webhooks)",
+      "Stripe CLI for local webhook forwarding (npm run stripe:listen / stripe:trigger)"
+    ],
+    "integrations": [
+      "Supabase Auth (Google OAuth + email/password)",
+      "Stripe Checkout Sessions + checkout.session.completed webhooks",
+      "Google Gemini API",
+      "pdfjs worker copied into /public via a postinstall hook"
+    ]
+  },
+  "features": [
+    {
+      "title": "PDF-to-Quiz generation (1 credit)",
+      "description": "The core surface: drop a PDF, pick 1–50 questions and a difficulty (🐣 Easy, 🦁 Medium, 🦖 Hard, 🌋 Extreme), and Gemini returns multiple-choice questions with four options, the correct answer, and an optional explanation. The result is takeable in-app ('Take Quiz' vs 'Preview Answers'), auto-scored, retakeable, and saved to the dashboard.",
+      "userProblem": "Making your own practice questions from reading material is slow, and a chatbot's freeform answer can't be taken as a graded, retakeable quiz.",
+      "businessValue": "The cheapest, highest-frequency action — the habit-forming entry point that drives credit consumption and repeat use.",
+      "technicalHighlights": [
+        "Per-difficulty prompt engineering: each level ships distinct instructions, with 'extreme' tuned to professional-certification-style distractors",
+        "Difficulty is a typed union (easy|medium|hard|extreme) threaded from the UI through the server action to the Gemini prompt",
+        "Document text truncated to 15,000 chars before the call to bound token cost",
+        "Take-quiz scoring, answer-key preview, and retake all run client-side from one generated payload"
+      ],
+      "status": "shipped",
+      "portfolioPriority": "high"
+    },
+    {
+      "title": "Cram Mode — high-yield rapid review (3 credits)",
+      "description": "A single-pass extraction that returns the 10 highest-yield facts/definitions/formulas as 'golden nuggets' plus 20 rapid-fire blitz flashcards, framed as an 'exam tomorrow' tutor. Designed for the night-before review use case rather than full practice.",
+      "userProblem": "Cramming means triaging — you need the few things most likely to be tested, not a 30-question quiz, and not the whole document again.",
+      "businessValue": "A distinct, higher-priced tier that monetizes a different study moment and demonstrates more than one AI output shape on the same pipeline.",
+      "technicalHighlights": [
+        "One Gemini call returns a structured CramResult (summary[] + blitz_questions[]) validated on parse",
+        "Reuses the quizzes table as generic AI-output storage — the questions JSONB column holds a CramResult instead of a QuizQuestion[]",
+        "Soft count validation (warns, not throws, when the model returns ≠10/≠20 items) to stay resilient to model drift",
+        "Same insert-then-deduct-then-compensate consistency pattern as the other tiers"
+      ],
+      "status": "shipped",
+      "portfolioPriority": "high"
+    },
+    {
+      "title": "Mock Exam with AI rubric grading (5 credits)",
+      "description": "The premium tier: from up to 5 PDFs, Gemini builds a 60-minute exam — 30 MCQs (distributed across documents and difficulty) plus 2 essay questions with full multi-level grading rubrics and sample answers. The exam is timed and stateful (draft → in_progress → graded); MCQs are auto-graded and essays are graded by AI against their rubric, producing per-criterion scores, a letter grade, topic strengths/weaknesses, and a personalized study plan.",
+      "userProblem": "Realistic exam practice — especially graded essays with feedback — is exactly what students can't produce for themselves, and it's the highest-stakes prep.",
+      "businessValue": "The flagship, highest-margin feature; AI essay grading against a rubric is the strongest 'applied AI' demonstration in the product.",
+      "technicalHighlights": [
+        "Strict structural validation: exactly 30 MCQs + 2 essays, 4 options each, and correctAnswer must be one of the options or generation is rejected",
+        "Server-managed exam lifecycle with ownership re-checks on every state transition (start/save/submit)",
+        "Deterministic MCQ scoring + topic analysis in code; essays graded by a separate rubric-aware Gemini call with graceful per-question fallback",
+        "Combined-document budget guard (≤75k chars across ≤5 PDFs) to bound cost and latency"
+      ],
+      "status": "shipped",
+      "portfolioPriority": "high"
+    },
+    {
+      "title": "Credit system + prepaid Stripe billing",
+      "description": "Every AI action is metered in credits (quiz 1, cram 3, mock exam 5); new users get 3 free via a database trigger. Users buy 10 credits for $9.90 through Stripe-hosted Checkout. Credits are granted only after a signed webhook confirms payment, and the same crediting path is idempotent across both the webhook and the post-checkout success redirect.",
+      "userProblem": "Pay-per-use AI needs billing that users trust and that can't double-charge or double-grant on retries.",
+      "businessValue": "Real, auditable monetization with no double-spend and no double-grant — the unit-economics backbone of the product.",
+      "technicalHighlights": [
+        "Idempotency enforced by inserting payment_events (PK = session_id) BEFORE adding credits; a 23505 duplicate-key means 'already processed'",
+        "Webhook signature verified against the raw request body (req.arrayBuffer, runtime=nodejs, dynamic=force-dynamic)",
+        "All balance changes go through SECURITY DEFINER RPCs that raise 'Insufficient credits' rather than letting a balance go negative",
+        "A 'source' column distinguishes the two crediting entry points (webhook vs success-redirect) for the same idempotent grant"
+      ],
+      "status": "shipped",
+      "portfolioPriority": "high"
+    },
+    {
+      "title": "Resilient Gemini integration (dynamic model selection + JSON contract)",
+      "description": "A single integration module owns model choice and the response contract. It queries Google's live models endpoint and selects the first available from a hard-coded preference list, caching the choice per process; GEMINI_MODEL is only a fallback when the list fetch fails. Every feature shares one fragile-by-nature contract — demand raw JSON, strip ``` / ```json fences, JSON.parse, then validate the shape.",
+      "userProblem": "Hard-coding a model name breaks the moment Google deprecates or renames it; unvalidated model JSON crashes requests.",
+      "businessValue": "The app keeps working across Gemini model churn (the git history shows repeated model-version swaps) without a redeploy, and malformed output fails as a typed error instead of a 500.",
+      "technicalHighlights": [
+        "getAvailableModel() ranks a preference list against the live models API and caches the winner",
+        "Reusable strip-fences-then-parse helper shared across quiz, cram, and mock-exam generation",
+        "Per-feature shape validation (array check, exact counts, answer-in-options) layered on top of parsing",
+        "Env-var and 'first model that supports generateContent' fallbacks when the preferred list is unavailable"
+      ],
+      "status": "shipped",
+      "portfolioPriority": "high"
+    },
+    {
+      "title": "Campus & global leaderboards with attempt tracking",
+      "description": "Every answered question writes a question_attempts row (client-side, via the browser Supabase client); a weekly leaderboard aggregates attempts in JS, rankable globally or filtered to a user's university. Profiles carry an optional university field users can set to compete on a campus board.",
+      "userProblem": "Studying alone has no feedback loop or motivation; a leaderboard turns practice into a game.",
+      "businessValue": "A retention and virality lever — competition drives repeat sessions and word-of-mouth within a campus.",
+      "technicalHighlights": [
+        "question_attempts and profiles carry permissive public-select RLS so leaderboards can read across users while writes stay owner-scoped",
+        "Current-week window computed from Monday; aggregation and ranking done in JS over the week's rows",
+        "Optional university filter for campus-specific boards"
+      ],
+      "status": "shipped",
+      "portfolioPriority": "medium"
+    },
+    {
+      "title": "Client-side PDF extraction",
+      "description": "PDFs never touch the server. pdfjs-dist runs in the browser (with a worker copied into /public by a postinstall hook), extracts text page-by-page, and the server actions only ever receive an already-extracted documentText string.",
+      "userProblem": "Uploading raw files is slower, heavier on the server, and a bigger privacy footprint.",
+      "businessValue": "Lower server cost and a smaller data-handling surface — the backend never stores or processes the source file.",
+      "technicalHighlights": [
+        "extractTextFromPdf guards against SSR (browser-only) and dynamically imports pdfjs",
+        "postinstall copies pdf.worker.min.mjs into /public so the worker resolves at /pdf.worker.min.mjs",
+        "Multi-PDF selector for mock exams extracts and combines several documents client-side"
+      ],
+      "status": "shipped",
+      "portfolioPriority": "medium"
+    },
+    {
+      "title": "Gamified claymorphism design system",
+      "description": "A playful, ownable visual identity built on Tailwind v4 tokens: a soft 'clay' card/button language (layered inset + drop shadows), Fredoka/Nunito type pairing, an indigo→purple gradient brand, emoji-led difficulty levels, a 3D hero canvas, and full light/dark parity via next-themes.",
+      "userProblem": "Generic SaaS-gray UI makes studying feel like a chore; the product's promise is 'learning made magical'.",
+      "businessValue": "A memorable brand that differentiates a student-facing product and reinforces the fun, low-pressure positioning.",
+      "technicalHighlights": [
+        "clay-card / clay-button utilities defined as Tailwind v4 @layer utilities with dark-mode shadow variants",
+        "Reusable ClayCard component and a hydration-safe theme toggle",
+        "Animated progress, shimmer, and slide-in states for the generation flow"
+      ],
+      "status": "shipped",
+      "portfolioPriority": "low"
+    }
+  ],
+  "aiSystem": {
+    "models": [
+      "Google Gemini — dynamically selected from a preference list (gemini-3.0-flash → gemini-3.0-flash-lite → gemini-2.5-flash-lite → gemini-2.0-flash-lite)",
+      "Choice resolved at runtime against the live Google models endpoint and cached per process",
+      "GEMINI_MODEL env var used only as a fallback when the model-list fetch fails",
+      "Same model powers three distinct output shapes: quiz MCQs, Cram (nuggets + blitz), and Mock Exam (MCQs + rubric-graded essays)"
+    ],
+    "useCases": [
+      "Generate N multiple-choice questions at a chosen difficulty from a single document",
+      "Extract the 10 highest-yield facts + 20 blitz flashcards for rapid review",
+      "Build a 30-MCQ + 2-essay timed mock exam from up to 5 documents, with grading rubrics and sample answers",
+      "Grade student essays against their rubric, returning per-criterion scores and feedback",
+      "Generate a personalized post-exam report: strengths, weaknesses, study recommendations, predicted grade, next steps"
+    ],
+    "promptingStrategy": "Each feature uses a task-specific instruction prompt that explicitly demands raw JSON (no markdown, no code fences) matching an exact schema, and embeds the truncated document text (≤15k chars/doc). Quiz prompts inject per-difficulty guidance (easy recall → extreme certification-grade distractors). The mock-exam prompt specifies exact counts (30 MCQs, 2 essays), document distribution, and embeds the full essay rubric structure. The essay-grading prompt passes the rubric as JSON and asks for per-criterion scores plus feedback.",
+    "evaluationStrategy": "Output is validated structurally on every call: responses are stripped of code fences and JSON.parsed, then checked for shape — arrays where arrays are expected, exact MCQ/essay counts for mock exams, four options per MCQ, and correctAnswer ∈ options (generation is rejected otherwise). Cram count mismatches log a warning rather than failing. There is no automated semantic-quality eval or human-feedback loop yet (a known gap).",
+    "costOptimization": "Per-document text is truncated to 15,000 chars (mock exams cap combined input at ~75k) to bound token usage; the resolved model name is cached for the process to avoid repeated model-list lookups; Cram uses a single combined call for both nuggets and blitz questions; the heaviest tier (mock exam) is the most expensive in credits, aligning cost with price.",
+    "fallbackStrategy": "Model selection falls back through the preference list, then any generateContent-capable model, then the GEMINI_MODEL env var / a hard-coded default if the list fetch fails. Essay grading degrades per-question to a 'review manually' score on parse failure, and feedback generation falls back to a deterministic basic report so a single bad model response never fails the whole submission. (Content generation itself has no non-LLM fallback — a provider outage blocks new generations.)",
+    "risks": [
+      "Hallucinated or off-document questions/answers — partially mitigated by 'base strictly on the document' prompting and answer-in-options validation, but not fully eliminated (no human-in-the-loop review)",
+      "Malformed model JSON — mitigated by strip-fences-then-parse plus shape validation that surfaces a typed error instead of a crash",
+      "No provider fallback for content generation — a Gemini outage halts new quizzes/crams/exams (only grading/feedback degrade gracefully)",
+      "Credit/billing consistency across an AI call that can fail mid-flight — mitigated by insert-then-deduct with a compensating delete and atomic, balance-guarded RPCs",
+      "AI essay grades are advisory and unvalidated against human graders — labeled as AI feedback, not authoritative scoring"
+    ]
+  },
+  "architecture": {
+    "overview": "A single Next.js 16 App Router application (frontend + server actions + route handlers) over a Supabase Postgres database, calling Google Gemini for generation and Stripe for payments. The browser does PDF text extraction and quiz-taking; server actions are the trust boundary that re-checks auth and credits before every paid AI call; Supabase RLS plus SECURITY DEFINER RPCs enforce data ownership and atomic credit math.",
+    "frontend": "Next.js 16 (App Router, RSC) + React 19 + TypeScript + Tailwind v4 with a custom claymorphism design system and next-themes dark mode. 9 page routes (landing, dashboard, quiz detail, cram, mock-exam new/take/results, leaderboard). Interactive surfaces are client components using useTransition for async generation with progress UI; PDF extraction and quiz scoring run in the browser.",
+    "backend": "There is no separate API service — the backend is Next.js server actions ('use server') and route handlers within the same app. 7 server actions own AI generation, grading, answer recording, and payment-success handling; 6 route handlers cover Stripe checkout, Stripe webhooks, the Supabase auth callback, and mock-exam read APIs. Next 16's proxy.ts middleware refreshes the Supabase session cookie on every matched request.",
+    "database": "Supabase Postgres with 5 tables: profiles (credit balance + optional university), quizzes (generic AI-output JSONB store for both quizzes and cram sessions), payment_events (Stripe idempotency ledger keyed by session_id), question_attempts (leaderboard signal), and mock_exams (full exam lifecycle + answers + AI scores). RLS is on for every table; credit mutations only happen through SECURITY DEFINER RPCs; a handle_new_user trigger creates the profile and grants 3 free credits on signup.",
+    "dataFlow": "User uploads a PDF → pdfjs extracts text in the browser → a server action re-checks auth and reads profiles.credits → Gemini generates structured JSON → the response is fence-stripped, parsed, and shape-validated → the result row is inserted → credits are deducted via an atomic RPC (and the row deleted if the deduction fails) → the UI renders the takeable/gradeable result. Payments flow separately: Checkout → signed webhook → payment_events insert (idempotency gate) → add_credits RPC.",
+    "security": "Three Supabase clients pick the trust boundary: anon/browser (RLS), cookie-bound server (RLS, the default for user-facing code), and a service-role admin client that bypasses RLS used only in the webhook crediting path where there is no user session. Server actions re-verify auth and ownership on every call. Stripe webhooks are signature-verified against the raw body and idempotent. RLS restricts writes to owners while a few read paths (leaderboards) are intentionally public-select.",
+    "scalability": "Generation work is metered by credits, which directly bounds AI spend per user; per-document input is truncated and the resolved model name is cached. PDF extraction and quiz-taking are offloaded to the client, keeping files and CPU off the server. The stateless Next.js app and managed Supabase/Stripe back ends scale horizontally; the main cost/throughput constraint is the Gemini provider quota, which the credit model gates."
+  },
+  "engineeringChallenges": [
+    {
+      "title": "Keeping a probabilistic LLM inside a strict, gradeable JSON contract",
+      "problem": "Three different features (quiz, cram, mock exam) all depend on Gemini returning machine-usable JSON, but LLMs wrap output in markdown fences, drift on counts, and occasionally emit invalid JSON — which would crash a request or, worse, render a quiz whose 'correct answer' isn't even one of the options.",
+      "constraints": [
+        "Output must be parseable and structurally exact (e.g. a mock exam needs exactly 30 MCQs + 2 essays)",
+        "A correct answer must always be one of the presented options",
+        "A bad model response must fail as a typed, explainable error — never a 500 or a broken quiz",
+        "The same contract must work across three different output schemas and across Gemini model swaps"
+      ],
+      "optionsConsidered": [
+        "Trust the prompt to return clean JSON — rejected: models still emit fences and occasional malformed output",
+        "Use a heavy schema/validation framework — deferred: overkill for three schemas; hand-written shape checks were enough and dependency-free",
+        "Fail soft and render whatever parsed — rejected for quizzes/exams where a wrong-shaped answer is worse than no answer"
+      ],
+      "decision": "A shared 'strip-fences-then-parse' step followed by per-feature shape validation: arrays where arrays are expected, exact counts for mock exams, four options per MCQ, and correctAnswer ∈ options or the generation is rejected. Cram uses soft validation (warn on count drift) where exactness doesn't matter.",
+      "tradeoffs": "Hand-rolled validation is less expressive than a schema library and must be kept in sync per feature — but it's dependency-free, fast, and tuned to each feature's real invariants. It catches the failure that actually hurts users (an answer not in the options) while tolerating harmless drift in cram counts.",
+      "outcome": "All three generators share one resilient contract; malformed model output becomes a clear error message instead of a crash or a broken quiz, and the mock-exam validator guarantees a gradeable exam.",
+      "lessonLearned": "Treat the LLM boundary like any untrusted input: parse defensively and validate the invariants that matter to the user, not the ones that are easy to check."
+    },
+    {
+      "title": "Credit consistency around an AI call that can fail mid-flight",
+      "problem": "A paid action spans a non-transactional sequence: read balance → call Gemini (slow, can fail) → save result → deduct credits. Naively deducting first risks charging for a failed generation; saving first risks giving away a result without charging, and a crash between steps leaves the data inconsistent.",
+      "constraints": [
+        "Never charge a user for a generation that didn't produce a saved result",
+        "Never hand out a saved result without charging",
+        "Balances must never go negative, even under concurrent requests",
+        "No distributed transaction across Gemini + Postgres is available"
+      ],
+      "optionsConsidered": [
+        "Deduct credit before generating — rejected: charges for failed/empty generations",
+        "Deduct and insert in application code without DB-side guards — rejected: a race can drive the balance negative",
+        "Wrap everything in one DB transaction — not possible across the external Gemini call"
+      ],
+      "decision": "Order the steps as generate → insert result → deduct via an atomic SECURITY DEFINER RPC, and if the deduction fails, delete the just-inserted row (a compensating write). The RPCs subtract only when the balance is sufficient and raise 'Insufficient credits' otherwise, so the database — not the app — is the source of truth for the balance.",
+      "tradeoffs": "A compensating delete is a manual saga rather than a true transaction, and there's a narrow window where a crash between insert and deduct could leave an uncharged row — accepted as low-risk for the value involved, in exchange for never overcharging and never letting the balance go negative.",
+      "outcome": "Quiz, cram, and mock-exam generation all share one consistency pattern; the atomic RPCs make the balance authoritative and concurrency-safe.",
+      "lessonLearned": "When you can't have a transaction across a boundary, design the order of operations so the worst failure is the most recoverable one, and push the hard invariant (non-negative balance) down into the database."
+    },
+    {
+      "title": "Idempotent, un-double-grantable Stripe crediting",
+      "problem": "Stripe can deliver checkout.session.completed more than once, and the app also credits on the post-checkout success redirect — so the same payment can trigger crediting through two paths and multiple times. Double-granting credits is a direct money leak.",
+      "constraints": [
+        "A given checkout session may be processed at most once, ever",
+        "Two entry points (webhook + success redirect) must converge on the same single grant",
+        "The webhook must verify authenticity, not just trust the payload"
+      ],
+      "optionsConsidered": [
+        "Add credits directly in the webhook handler — rejected: not idempotent across retries / dual entry points",
+        "Track processed sessions in application memory or a flag column — rejected: not durable or atomic",
+        "Use a unique-constrained ledger row as the idempotency lock — chosen"
+      ],
+      "decision": "Insert a payment_events row (primary key = session_id) BEFORE adding credits; a duplicate-key error (23505) means 'already processed' and short-circuits. Only after the event row commits are credits added via the add_credits RPC, and if that fails the event row is rolled back. Webhooks are verified against the raw request body; a 'source' column records which path (webhook vs success) won the race.",
+      "tradeoffs": "Requires a dedicated ledger table and careful ordering (lock-row-before-grant), but it makes crediting provably exactly-once across retries and both entry points using nothing but a primary-key constraint.",
+      "outcome": "Credits are granted exactly once per session regardless of webhook retries or whether the user also hits the success redirect; the ledger doubles as an audit trail.",
+      "lessonLearned": "A unique constraint is the simplest distributed lock you already own — write the idempotency key before you do the side effect, not after."
+    },
+    {
+      "title": "Surviving Gemini model churn without redeploys",
+      "problem": "Google renames and deprecates Gemini model IDs frequently (the project's own git history shows several forced model-version swaps). A hard-coded model name turns every such change into an outage and a redeploy.",
+      "constraints": [
+        "The app should keep generating across model renames/deprecations without code changes",
+        "Model choice should prefer the best available tier but degrade gracefully",
+        "Resolution shouldn't add latency to every generation"
+      ],
+      "optionsConsidered": [
+        "Hard-code a single model ID — rejected: brittle, caused real breakage historically",
+        "Put the model only in an env var — kept, but as a fallback (still needs a human to update on deprecation)",
+        "Resolve the model at runtime from the provider's live model list — chosen"
+      ],
+      "decision": "getAvailableModel() fetches Google's live models endpoint and selects the first available from a ranked preference list, caching the result per process. If the fetch fails it falls back to any generateContent-capable model, then to the GEMINI_MODEL env var or a sane default.",
+      "tradeoffs": "One extra network call on cold start and a preference list that still needs occasional curation — in exchange for automatic adaptation to the common case (a preferred model appearing or disappearing) with no redeploy.",
+      "outcome": "The integration tolerates model availability changes on its own; the env var remains an escape hatch for pinning.",
+      "lessonLearned": "For fast-moving external providers, discover capabilities at runtime instead of hard-coding them — and keep a static fallback for when discovery itself fails."
+    }
+  ],
+  "metrics": [
+    { "label": "AI study tiers on one Gemini pipeline", "value": "3", "type": "actual", "featured": true, "description": "A 1-credit quiz, a 3-credit Cram Mode, and a 5-credit Mock Exam — three output schemas sharing one integration and one consistency pattern." },
+    { "label": "MCQs + AI-graded essays per mock exam", "value": "30 + 2", "type": "actual", "featured": true, "description": "A 60-minute exam built from up to 5 PDFs; exact counts and answer-in-options are validated on generation, then essays are graded against a rubric." },
+    { "label": "Double-charges or double-grants, by design", "value": "0", "type": "actual", "featured": true, "description": "Exactly-once Stripe crediting via a session-id-keyed payment_events ledger and raw-body webhook signature verification." },
+    { "label": "Lines of TypeScript, built solo", "value": "~7,800", "type": "actual", "featured": true, "description": "Across 55 TS/TSX files in src/ — product, AI integration, backend, payments, and a custom design system." },
+    { "label": "Atomic credit RPCs / RLS policies", "value": "4 / 10", "type": "actual", "featured": true, "description": "SECURITY DEFINER functions for balance-guarded credit math, plus per-table Row Level Security across all 5 tables." },
+    { "label": "Study-prep time", "value": "Hours → minutes", "type": "estimated", "featured": true, "description": "Qualitative design intent — manual quiz/flashcard/exam creation vs one upload. Not measured against real users; AutoQuiz is pre-launch." },
+    { "label": "RLS-protected Postgres tables", "value": "5", "type": "actual", "description": "profiles, quizzes, payment_events, question_attempts, mock_exams — Row Level Security on every table." },
+    { "label": "Server actions (generation + grading + payments)", "value": "7", "type": "actual", "description": "The 'use server' trust boundary: generate-quiz/cram/mock-exam, mock-exam-session, record-answer, get-leaderboard, handle-payment-success." },
+    { "label": "Page routes", "value": "9", "type": "actual", "description": "Landing, dashboard, quiz detail, cram, mock-exam new/take/results, leaderboard." },
+    { "label": "Stripe credit pack", "value": "10 / $9.90", "type": "actual", "description": "Single Checkout SKU; webhook-confirmed, idempotent grant. New users get 3 free credits on signup." }
+  ],
+  "screenshots": [
+    { "title": "Landing page", "path": "screenshots/01-landing.png", "pathDark": "screenshots/01-landing-dark.png", "description": "The 'Turn Boring PDFs into Playful Quizzes' hero with a 3D book canvas, inline try-it uploader, course catalog, progress demo, and testimonials.", "placement": "hero", "displayOrder": 1 },
+    { "title": "PDF uploader & quiz generator", "path": "screenshots/02-uploader.png", "pathDark": "screenshots/02-uploader-dark.png", "description": "Drop a PDF, pick 1–50 questions and a difficulty (Easy → Extreme), then Generate Quiz or launch Cram Mode — extraction happens client-side before the credit-gated server action.", "placement": "features", "displayOrder": 2 },
+    { "title": "Mock Exam Center", "path": "screenshots/05-mock-exam.png", "pathDark": "screenshots/05-mock-exam-dark.png", "description": "The 5-credit premium tier: 30 MCQs + 2 AI-graded rubric essays from up to 5 PDFs, on a 60-minute timer.", "placement": "features", "displayOrder": 3 },
+    { "title": "Create a mock exam", "path": "screenshots/06-mock-exam-new.png", "pathDark": "screenshots/06-mock-exam-new-dark.png", "description": "The exam builder: multi-PDF selector, exam difficulty, guidelines, and a breakdown of what the AI generates and grades.", "placement": "features", "displayOrder": 4 },
+    { "title": "Dashboard — credits & quiz history", "path": "screenshots/03-dashboard.png", "pathDark": "screenshots/03-dashboard-dark.png", "description": "Authenticated home: live credit balance, Buy Credits / Mock Exams / Leaderboards actions, and the full Supabase-backed quiz history.", "placement": "features", "displayOrder": 5 },
+    { "title": "Campus & global leaderboards", "path": "screenshots/04-leaderboard.png", "pathDark": "screenshots/04-leaderboard-dark.png", "description": "Weekly global and campus-filtered rankings aggregated from per-question attempts, with accuracy and volume.", "placement": "results", "displayOrder": 6 },
+    { "title": "Email/password sign-in", "path": "screenshots/09-login-modal.png", "description": "The Supabase-auth modal (email/password + Google OAuth) in the claymorphism design system.", "placement": "architecture", "displayOrder": 7 }
+  ],
+  "portfolioSections": {
+    "hero": {
+      "headline": "AutoQuiz — turn any PDF into AI study material in seconds",
+      "subheadline": "Upload a document and get auto-graded quizzes, rapid cram sheets, or a full timed mock exam with AI-graded essays. A credit-metered SaaS built on Next.js 16, Supabase, Stripe, and Google Gemini.",
+      "ctaText": "See the case study"
+    },
+    "problem": "Studying from dense PDFs means converting reading into active recall — quizzes, flashcards, practice exams — which is slow to make by hand. A generic chatbot can summarize a page, but it can't hand you a gradeable 30-question exam, score your essays against a rubric, track your progress, or let you compete with classmates. AutoQuiz turns 'I have 80 pages to study' into minutes of structured, gradeable practice.",
+    "solution": "AutoQuiz extracts PDF text in the browser and sends it to Google Gemini behind a credit-gated server-action layer, returning schema-validated study material across three priced tiers: a 1-credit multiple-choice quiz with four difficulty levels, a 3-credit Cram Mode (10 golden-nugget facts + 20 blitz flashcards), and a 5-credit Mock Exam (30 MCQs + 2 rubric-graded essays, timed and AI-graded with personalized feedback). Results are persisted, taken and scored in-app, and feed weekly campus and global leaderboards. Credits are sold through Stripe with webhook-confirmed, idempotent crediting.",
+    "architecture": "A single Next.js 16 App Router app — frontend, server actions, and route handlers — over a Supabase Postgres database, calling Gemini for generation and Stripe for payments. Server actions are the trust boundary: they re-check auth and credits, generate via Gemini, validate the JSON shape, insert the result, and deduct credits through atomic SECURITY DEFINER RPCs (deleting the row if the deduction fails). Three Supabase clients separate trust levels; RLS plus the RPCs enforce ownership and non-negative balances; Stripe crediting is made exactly-once by a payment_events ledger keyed on the session id.",
+    "results": "An MVP-feature-complete product: three AI generation tiers on one resilient Gemini pipeline, credit-metered billing with idempotent Stripe payments, AI rubric grading for essays, campus/global leaderboards, and a gamified claymorphism design system with full dark mode — built solo across ~7,800 lines of TypeScript. The applied-AI engineering is the headline: a strict, gradeable JSON contract over a probabilistic model, runtime model selection that survives Gemini's frequent renames, and a credit/billing design that can't overcharge or double-grant.",
+    "lessonsLearned": "Building on an LLM is mostly about defending its boundaries: parse its output like untrusted input and validate the invariants that actually matter to the user (a quiz answer must be one of the options). When you can't get a transaction across an external call, order operations so the worst-case failure is the most recoverable, and push hard invariants (non-negative balances, exactly-once crediting) down into the database with RPCs and unique constraints. And for fast-moving providers, discover capabilities at runtime instead of hard-coding them."
+  },
+  "resumeBullets": {
+    "concise": [
+      "Built AutoQuiz, a full-stack AI study-tools SaaS (Next.js 16, React 19, Supabase, Stripe, Google Gemini) that turns PDFs into quizzes, cram sheets, and rubric-graded mock exams across three credit-metered tiers — solo.",
+      "Engineered one resilient Gemini integration powering three output schemas, with runtime model selection that survives Gemini renames and strict JSON-shape validation (exact counts, answer-in-options) instead of crashes.",
+      "Implemented credit-based billing on Stripe with exactly-once, idempotent crediting via a session-keyed payment_events ledger and atomic, balance-guarded Postgres RPCs.",
+      "Shipped AI essay grading: Gemini scores student essays against a multi-level rubric and returns per-criterion feedback, a letter grade, and a personalized study plan."
+    ],
+    "recruiterFriendly": [
+      "Independently designed and built AutoQuiz, an AI-powered study app that converts any PDF into interactive quizzes, rapid cram sheets, and full timed practice exams with AI-graded essays — owning product, engineering, payments, and design.",
+      "Created a freemium credit system (3 free credits, prepaid top-ups via Stripe) with secure, retry-safe payments that can never double-charge or double-grant.",
+      "Added a competitive twist with weekly campus and global leaderboards to keep students coming back.",
+      "Delivered a polished, playful, fully dark-mode-capable interface designed to make studying feel like a game rather than a chore."
+    ],
+    "seniorEngineer": [
+      "Architected a single Next.js 16 App Router app (RSC + server actions + route handlers) over Supabase Postgres with Row Level Security, using three trust-scoped Supabase clients and re-checking auth/ownership on every server action.",
+      "Made paid AI generation consistent without a cross-service transaction: generate → insert → atomic balance-guarded RPC deduct, with a compensating delete on failure, so the app never overcharges and balances never go negative.",
+      "Guaranteed exactly-once Stripe crediting by writing a session-id-keyed ledger row before the side effect and verifying webhooks against the raw request body (runtime=nodejs, dynamic=force-dynamic).",
+      "Hardened the third-party AI boundary with defensive parsing and per-feature shape validation, and absorbed frequent Gemini model deprecations via runtime model discovery with layered fallbacks."
+    ],
+    "aiEngineer": [
+      "Built a Gemini integration that powers three distinct structured-output products (quiz MCQs, cram nuggets+flashcards, and a 30-MCQ/2-essay mock exam) from one strip-fences-then-parse-then-validate contract.",
+      "Engineered per-difficulty prompt strategies (easy recall → certification-grade 'extreme' distractors) and exact-shape validation that rejects any generation where the correct answer isn't one of the options.",
+      "Implemented AI rubric grading: essays are scored per-criterion against a model-generated rubric with graceful per-question fallback, plus a personalized strengths/weaknesses/next-steps report.",
+      "Designed runtime model selection against Google's live model list with a ranked preference order and env/default fallbacks, so the app adapts to Gemini model churn without a redeploy.",
+      "Controlled cost with per-document input truncation (15k chars; ~75k combined for exams), per-process model caching, and single-call generation, with credit metering aligning AI spend to price."
+    ]
+  },
+  "interviewTalkingPoints": [
+    "Why I treat the Gemini response like untrusted input: strip the markdown fences, JSON.parse, then validate the invariants that matter — for a quiz, that the correct answer is actually one of the options — and fail as a typed error rather than render a broken quiz.",
+    "How I keep credits consistent around a slow, fallible AI call without a distributed transaction: generate → insert result → atomic balance-guarded RPC deduct → compensating delete on failure, with the database (not the app) owning the non-negative-balance invariant.",
+    "How Stripe crediting is made exactly-once across webhook retries AND the success-redirect path: insert a session-id-keyed payment_events row before granting, treat a duplicate-key error as 'already processed', and verify the webhook against the raw body.",
+    "Why model selection happens at runtime: Gemini IDs get renamed/deprecated often (my own git history shows the swaps), so I rank a preference list against the live models endpoint and cache it, with env/default fallbacks — no redeploy when a model changes.",
+    "Reusing the quizzes table as generic AI-output storage (a QuizQuestion[] or a full CramResult in the same JSONB column) — the pragmatic tradeoff and when I'd normalize it instead.",
+    "Why PDF extraction lives entirely in the browser: server actions only ever receive extracted text, which lowers server cost and shrinks the data-handling/privacy surface.",
+    "The three-Supabase-client model (anon, cookie-server, service-role) and the one place I deliberately bypass RLS — the webhook crediting path, which has no user session — and how I keep that safe.",
+    "AI essay grading honestly framed: per-criterion rubric scoring with graceful fallback, presented as advisory feedback, and what I'd build next (a human-grader eval set and a feedback loop) to trust it more."
+  ],
+  "linkedinPost": "I built AutoQuiz: upload a PDF, get AI-generated study material back in seconds — and the interesting engineering wasn't the AI call, it was everything around it.\n\nAutoQuiz turns any document into three kinds of practice: a quick multiple-choice quiz (with difficulty from 🐣 easy to 🌋 extreme), a 'cram sheet' of the 10 highest-yield facts + 20 flashcards, and a full 60-minute mock exam with 30 questions and 2 essays that the AI grades against a rubric.\n\nThree decisions I'm proud of:\n\n1) The LLM is treated like untrusted input. Models wrap output in code fences, drift on counts, and sometimes emit invalid JSON. So every response is fence-stripped, parsed, and shape-validated — and a quiz is rejected outright if the 'correct answer' isn't even one of the options. A bad model response becomes a clear error, never a broken quiz.\n\n2) Credits stay consistent around a call that can fail. There's no transaction across Gemini + Postgres, so I order it generate → save → deduct (via an atomic, balance-guarded Postgres function) and compensate by deleting the row if the deduction fails. The database owns the 'never go negative' rule, not the app.\n\n3) Payments can't double-grant. Stripe retries webhooks, and I also credit on the success redirect — so I write a session-id-keyed ledger row BEFORE granting credits; a duplicate-key error just means 'already processed'. Exactly-once crediting from a primary-key constraint.\n\nThe stack: Next.js 16 + React 19, Supabase (Postgres + Auth + RLS), Stripe, and Google Gemini — with runtime model selection so frequent Gemini renames don't take the app down. Built solo, including a playful 'claymorphism' design system with full dark mode.\n\nThe lesson: building on an LLM is mostly about defending its boundaries and pushing the hard invariants down into your database.\n\n#AppliedAI #LLM #FullStack #NextJS #Supabase #Stripe"
+}

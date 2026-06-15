@@ -1,0 +1,432 @@
+{
+  "projectName": "ApplyWise",
+  "slug": "applywise",
+  "tagline": "An AI career copilot that tells engineers the truth: apply now, or improve first.",
+  "status": "MVP feature-complete, pre-launch (active development)",
+  "role": "Solo Full-Stack & Applied AI Engineer — sole contributor across product, architecture, AI systems, backend, frontend, and design system",
+  "duration": "~2 weeks of focused, agent-assisted development (June 2026); 36 commits between 2026-06-05 and 2026-06-15",
+  "summary": {
+    "oneLinePitch": "ApplyWise analyzes resume-to-job fit for engineers breaking into AI roles and answers one question honestly — apply now or improve first — leading every screen with a plain-language verdict backed by evidence, never a hype score.",
+    "problem": "Engineers transitioning into AI/LLM roles burn effort applying to jobs they aren't ready for, and existing resume tools optimize for beating filters by inflating claims. What's missing is honest triage: which jobs to apply to now, which to improve for first, and exactly what to build or learn before applying.",
+    "solution": "A full-stack AI copilot — FastAPI + Google Gemini backend, Next.js 16 frontend, Supabase Postgres — that parses resumes (Docling, multi-format + OCR) and job descriptions into structured data, recomputes a weighted fit score server-side, and runs 11 schema-validated AI workflows (match analysis, skill gaps, truth-guarded resume tailoring, ATS-safe CV export, 4-week roadmap, interview prep, cover letter). A deterministic decision engine converts those AI outputs into one of four plain-language verdicts: AI text is an input, never the verdict.",
+    "impact": "Reframes an anxiety-driven job search as a sequence of evidence-based decisions. The differentiator is a 'Truth Guard' system that makes the product refuse to fabricate experience — it will tell a user 'improve first' when that's the truth — which is the opposite of resume-mill tools that promise every job is within reach."
+  },
+  "targetUsers": [
+    "Software engineers with ~2-6 years of experience (backend, full-stack, frontend, QA automation, cloud, or enterprise) transitioning toward AI-focused roles",
+    "Candidates targeting AI Engineer, Applied AI Engineer, LLM Engineer, and GenAI Engineer roles in the US market",
+    "Time-pressed, mid-job-search engineers making repeated 'apply now or improve first' decisions on specific postings",
+    "Engineers who want honest gap analysis and a concrete next action, not motivational resume rewriting"
+  ],
+  "techStack": {
+    "frontend": [
+      "Next.js 16 (App Router, React Server Components)",
+      "React 19",
+      "TypeScript",
+      "Tailwind CSS v4",
+      "shadcn/ui + Base UI primitives",
+      "Zod (client + server validation)",
+      "Clerk (authentication UI)",
+      "Playwright (E2E)"
+    ],
+    "backend": [
+      "Python (FastAPI)",
+      "Pydantic (boundary parsing + AI output schema validation)",
+      "Docling (PDF/DOCX/image resume normalization with OCR)",
+      "fpdf2 + python-docx (deterministic ATS-safe export rendering)",
+      "Clerk JWKS verification (server-side identity)",
+      "pytest (33 backend test modules, ~9.5K test LOC)"
+    ],
+    "database": [
+      "Supabase Postgres",
+      "19 tables across 29 ordered SQL migrations (periods 1-15)",
+      "Append-only ledgers and decision snapshots (billing, decisions, run log)",
+      "Row-level-security-scoped, user-owned data with cascade deletion"
+    ],
+    "ai": [
+      "Google Gemini (default gemini-3.5-flash; configurable fast and heavy tiers)",
+      "Structured JSON output validated by Pydantic with single retry on invalid JSON",
+      "Per-workflow deterministic fallback generators (no provider = no regression)",
+      "Task-based model-tier routing (fast / default / heavy)",
+      "Version-keyed run reuse (SHA-256 over redaction-safe input identity)",
+      "Protocol-based provider abstraction with a typed error taxonomy (Gemini today, OpenAI/Claude-ready)"
+    ],
+    "infrastructure": [
+      "Vercel (web frontend)",
+      "Render / Fly.io / Railway (independently deployable Python API)",
+      "Supabase (managed Postgres + storage)",
+      "Structured single-line-per-request JSON logging with PII redaction"
+    ],
+    "integrations": [
+      "Clerk (auth)",
+      "Stripe (prepaid credits via hosted Checkout + signed webhooks)",
+      "Firecrawl (job URL scrape with manual-paste fallback)",
+      "Google Gemini API"
+    ]
+  },
+  "features": [
+    {
+      "title": "Decision-first job analysis",
+      "description": "The signature surface (/matches/:id) leads with a single plain-language verdict — Strong Apply Target, Apply With Improvements, Learning Target, or Not Recommended Yet — plus match score, risk, and a qualitative confidence statement, then supporting evidence, then mechanics. Detail lives in a fixed six-tab shell (Overview, Skill Gaps, Resume Strategy, Application Materials, Interview Prep, Advanced) whose order never changes between jobs so users build spatial memory.",
+      "userProblem": "A stack of independent module outputs forces the user to synthesize the verdict themselves — exactly the cognitive load they came to offload.",
+      "businessValue": "Turns the product's core promise ('apply now or improve first') into the literal first thing on screen, and makes every negative finding recoverable with a next step.",
+      "technicalHighlights": [
+        "Unified read-model endpoint (GET /analysis-package) composes saved module rows into one view with zero AI calls",
+        "Confidence shown qualitatively in the header; numeric percentages exiled to the Advanced tab",
+        "Staleness flag trips when resume, job, OR profile updated_at moves past the snapshot",
+        "Every negative state ships a recoverable next action (gap links to profile, failure offers Refresh)"
+      ],
+      "status": "shipped",
+      "portfolioPriority": "high"
+    },
+    {
+      "title": "Deterministic decision engine (AI as input, never the verdict)",
+      "description": "A pure, server-side, unit-testable engine converts probabilistic module outputs into one verdict per match via ordered, first-match-wins rules with frozen score bands (80/60/35). LLM-generated text is an input; on disagreement the deterministic label wins and a quality note records it. A role-family affinity heuristic gates 'Learning Target' vs 'Not Recommended' for weak scores.",
+      "userProblem": "An LLM that grades its own confidence produces verdicts that drift run-to-run and can't be explained or audited.",
+      "businessValue": "Trustworthy, reproducible verdicts the user (and the team) can reason about; rule changes are versioned so history can say 'the rules changed, not you.'",
+      "technicalHighlights": [
+        "Append-only decision snapshots written ONLY by recompute, deduped by an inputs_hash",
+        "Versioned rules (rules_version) with a history marker when adjacent snapshots differ",
+        "Per-module input-adapter layer with contract fixtures to absorb upstream schema drift",
+        "Every label and clause asserted reachable in a unit test matrix"
+      ],
+      "status": "shipped",
+      "portfolioPriority": "high"
+    },
+    {
+      "title": "Truth Guard — anti-hallucination resume tailoring",
+      "description": "AI-tailored resume bullets and the generated Draft CV pass through deterministic post-validation guards after Pydantic validation: a metrics guard demotes any numeric token absent from the source resume to 'do_not_use_yet', and a keyword-support guard removes any skill/keyword with no occurrence in the source corpus. Each bullet carries a truth-guard status (safe to use / needs confirmation / do not use yet); only safe or user-approved bullets render into an export.",
+      "userProblem": "LLM resume tools quietly invent metrics, skills, and experience — which gets candidates caught in interviews.",
+      "businessValue": "The product's core trust differentiator: it is structurally incapable of letting a fabricated number or unsupported skill reach an exported document.",
+      "technicalHighlights": [
+        "A prompt cannot guarantee truthfulness, so guarantees are enforced mechanically in code after the model call",
+        "Server-side render filtering is authoritative; the UI warning dialog is courtesy",
+        "Deterministic fallback copies source text verbatim — verbatim implies safe_to_use by construction",
+        "Tier-2 bullet edits run a combined tone-polish + truth-verify pass, staged server-side so the export gate can't be bypassed by the client"
+      ],
+      "status": "shipped",
+      "portfolioPriority": "high"
+    },
+    {
+      "title": "AI workflow foundation (11 schema-validated workflows)",
+      "description": "Every AI feature runs one shared flow on FastAPI: authorize and enforce ownership -> insert an ai_workflow_runs row -> load minimum input -> build a prompt with a standard truthfulness preamble -> call Gemini (retry once on invalid JSON) OR a deterministic fallback -> validate with Pydantic -> postprocess -> map confidence to status -> persist -> write an activity event -> return a standard envelope. 11 workflows share this spine: match analysis, missing skills, resume suggestions, quick match, cover letter, roadmap, interview prep, draft CV, dashboard summary, assistant insight, activity description.",
+      "userProblem": "Inconsistent AI features each fail differently and leak sensitive resume text into logs.",
+      "businessValue": "One reliability, validation, observability, and cost contract for all AI features; new workflows inherit retries, fallback, typed errors, and redacted logging for free.",
+      "technicalHighlights": [
+        "Standard success/error envelopes with a typed error code taxonomy (invalid_json, schema_validation_failure, low_confidence, model_timeout, provider_rate_limit, ...)",
+        "Confidence < 0.5 marks a run needs_review while still persisting the result",
+        "One redacted JSON log line per run — no resume/JD text, prompt bodies, or provider payloads",
+        "Failed runs still write the run row + activity event; no partial domain result is persisted on failure"
+      ],
+      "status": "shipped",
+      "portfolioPriority": "high"
+    },
+    {
+      "title": "AI cost-control suite for constrained quota",
+      "description": "A set of patterns to make a free-tier-friendly model viable in production: task-based model tiers (cheap tasks to a fast model, Draft CV to an opt-in heavy model) resolved from one policy map; version-keyed run reuse that serves the prior output with no provider call when input identity, prompt version, and resolved model all match; and a local pre-score gate before opt-in AI quick-matching of job listings.",
+      "userProblem": "Repeated Refresh Analysis and bulk job matching re-spend model quota even when nothing changed.",
+      "businessValue": "Keeps per-user AI cost predictable and bounded — a prerequisite for prepaid-credit unit economics — without degrading output quality.",
+      "technicalHighlights": [
+        "resolve_model(task, settings) — no feature service or workflow hardcodes a model name",
+        "Run reuse keyed on a SHA-256 of redaction-safe input identity (row ids + updated_at only, never resume/JD text)",
+        "Cache hits record a cheap 'cached' run that preserves the analyzed-at signal and skips the domain write",
+        "force_refresh ('Analyze again anyway') kept distinct from the orchestrator's coarse force flag"
+      ],
+      "status": "shipped",
+      "portfolioPriority": "high"
+    },
+    {
+      "title": "Resume import + AI candidate-profile extraction",
+      "description": "Users paste Markdown/text or upload PDF/DOCX/image resumes; Docling normalizes everything (with OCR for scans) to canonical Markdown before parsing. An AI extractor turns canonical text into a structured candidate profile — basic info, categorized skills, experience separated from projects, education, certifications — with low-confidence flags on uncertain fields. The user reviews and edits the draft before it becomes their active profile.",
+      "userProblem": "Re-typing a resume into yet another form is the friction that kills onboarding.",
+      "businessValue": "One upload bootstraps the entire workspace; the human-in-the-loop review step preserves Truth Guard (the model never silently invents profile facts).",
+      "technicalHighlights": [
+        "Canonical text saved before any AI processing; failures never destroy source content",
+        "Missing values returned as null/empty arrays — never guessed",
+        "Original file retention optional; sensitive text never logged in production",
+        "10MB / 45s import bounds enforced at the boundary"
+      ],
+      "status": "shipped",
+      "portfolioPriority": "medium"
+    },
+    {
+      "title": "Draft CV generation + ATS-safe PDF/DOCX/Markdown export",
+      "description": "One structured generation call embeds a Cross-Referencing & Enhancement Protocol (keyword alignment, XYZ bullet rewriting, metrics preservation, truth-guard classification). A deterministic page policy derived from years-of-experience clamps the model's page-count recommendation; a single shared render model serializes the gated CV to web preview, PDF, DOCX, and Markdown identically. Export is not an AI run — it re-renders deterministically from the stored version.",
+      "userProblem": "Generic AI resumes get auto-rejected by ATS parsers and can't be regenerated consistently.",
+      "businessValue": "Produces a recruiter- and ATS-safe document the user can trust, with versioning and approval state preserved across regenerations.",
+      "technicalHighlights": [
+        "Selection-only, ordered, deterministic compression with a protected floor (metric/keyword bullets never dropped) and a machine-readable report",
+        "Embedded subsetted Unicode TTF font profiles for PDF; one universal font per profile for DOCX",
+        "Append-only versions; no rendered binary persisted ('download again' = deterministic re-render)",
+        "WeasyPrint -> fpdf2 swap when native Pango/cairo libs were unavailable in the target environment — render model kept preview/PDF/DOCX identical"
+      ],
+      "status": "shipped",
+      "portfolioPriority": "medium"
+    },
+    {
+      "title": "Job URL intake with resilient fallback",
+      "description": "Users add a job by URL; Firecrawl scrapes the page and an AI extractor pulls structured requirements (company, title, skills, seniority, salary, AI/cloud requirements) validated against a strict schema. URLs are validated and normalized before a duplicate check; on fetch failure the UI degrades to manual paste.",
+      "userProblem": "Copy-pasting a full job description for every posting is tedious and error-prone.",
+      "businessValue": "Low-friction job capture without depending on unauthorized LinkedIn scraping as a primary path.",
+      "technicalHighlights": [
+        "Normalized-URL duplicate detection scoped per user",
+        "Provider + AI extraction responses both schema-validated",
+        "Manual-paste fallback path always available on fetch failure"
+      ],
+      "status": "shipped",
+      "portfolioPriority": "medium"
+    },
+    {
+      "title": "Skill-gap analysis, 4-week roadmap & interview prep",
+      "description": "Missing skills are typed (true gap / wording gap / proof gap) and grouped by criticality with a suggested action each. A roadmap generator produces exactly four weeks of goals, tasks, deliverables, and the resume bullet earned on completion, prioritizing critical gaps first. Interview prep generates likely technical/AI/system-design/behavioral questions and tells the user to go build proof when they lack evidence — never to pretend.",
+      "userProblem": "'You're missing X' is useless without a concrete plan to close the gap.",
+      "businessValue": "Completes the honest-coach loop: the 'improve first' verdict always points to a recoverable path, not a dead end.",
+      "technicalHighlights": [
+        "Gap typing distinguishes a real missing skill from a wording/proof problem on the resume",
+        "Roadmap is deterministically shaped (exactly 4 weeks) and chained off the missing-skill analysis",
+        "Interview prep frames answers strictly from resume evidence (Truth Guard applies)"
+      ],
+      "status": "shipped",
+      "portfolioPriority": "medium"
+    },
+    {
+      "title": "Prepaid credits billing (Stripe webhook-confirmed)",
+      "description": "Users buy Starter/Builder/Pro credit packs through Stripe-hosted Checkout. Credits are granted only after a signed Stripe webhook confirms payment and are stored in an append-only ledger; paid AI workflows check the balance server-side before spending. Subscriptions are deliberately deferred.",
+      "userProblem": "Pay-per-use AI needs a billing model that can't be gamed and that users trust.",
+      "businessValue": "Real monetization with auditable, idempotent credit grants and server-enforced spend.",
+      "technicalHighlights": [
+        "Idempotent webhook handling keyed on stripe_event_id",
+        "Append-only billing_credit_ledger — balance is a fold over transactions, not a mutable field",
+        "Server-side hasEnoughCredits() gate on paid workflows"
+      ],
+      "status": "shipped",
+      "portfolioPriority": "medium"
+    },
+    {
+      "title": "Commercial design system (Grounded Emerald)",
+      "description": "A from-scratch design system replacing generic shadcn defaults: one cool-gray neutral family and a single earned emerald accent, a four-color verdict vocabulary, OKLCH tokens with full light/dark parity, Sora/Geist type pairing, border-first elevation, and named rules (the Earned Emerald Rule, the Sora Ceiling Rule, the Border-First Rule). Built around a 'decision-first' hierarchy and a signature Decision Header component.",
+      "userProblem": "Default-token gray-on-white SaaS UIs read as untrustworthy and indistinct for a high-stakes product.",
+      "businessValue": "An ownable brand that signals 'commercial-grade product, not a side project,' with accessibility targeted at WCAG AAA on reworked surfaces.",
+      "technicalHighlights": [
+        "OKLCH tokens in globals.css with a tested dark value for every token",
+        "All motion CSS-driven and gated by prefers-reduced-motion; final visible state is the default",
+        "Tables over card grids for dense, scannable workspace index pages"
+      ],
+      "status": "shipped",
+      "portfolioPriority": "low"
+    }
+  ],
+  "aiSystem": {
+    "models": [
+      "Google Gemini — default gemini-3.5-flash (GEMINI_MODEL)",
+      "Fast tier (GEMINI_FAST_MODEL) for low-stakes tasks: activity descriptions, dashboard summary, assistant insight, quick match",
+      "Heavy tier (GEMINI_HEAVY_MODEL) opt-in for Draft CV generation",
+      "Deterministic (non-LLM) fallback generator per workflow as the typed local/outage path"
+    ],
+    "useCases": [
+      "Resume-to-job match analysis with sub-scores and evidence-linked strengths/gaps",
+      "Missing-skill analysis with gap typing (true / wording / proof)",
+      "Truth-guarded resume bullet suggestions and full Draft CV generation",
+      "Cover letter written from the final tailored CV (not the raw resume)",
+      "Job description and job-URL requirement extraction",
+      "Candidate profile extraction from canonical resume text",
+      "4-week skill roadmap and interview preparation",
+      "Lightweight quick-match pre-scoring of saved job listings",
+      "Short generated surfaces: dashboard summary, assistant insight, activity descriptions"
+    ],
+    "promptingStrategy": "Every prompt opens with a standard preamble fixing role (ApplyWise AI job-hunting assistant), source-of-truth (only the provided profile/resume/job), truthfulness (invent nothing), output (valid JSON matching the schema), and tone. Prompts include only the minimum user data needed for the task. Structured output is requested as JSON conforming to a Pydantic schema; the Draft CV prompt embeds a multi-step Cross-Referencing & Enhancement Protocol but the protocol's hard guarantees are enforced in code afterward, not trusted to the prompt.",
+    "evaluationStrategy": "Output is validated against a Pydantic schema on every call with a single retry on invalid JSON; schema failure is a typed error, not a crash. A model-reported confidence score maps to run status (below 0.5 -> needs_review). Server-side recompute overrides advisory model values (the match score and the decision label are recomputed/decided in code, not taken from the model). Deterministic guards (metrics, keyword support, XYZ/ATS lint) act as an automated correctness check on generated content. 33 backend pytest modules cover workflows, the decision-engine rule matrix, export rendering, and reuse/routing; 4 Playwright E2E specs cover the primary browser flows.",
+    "costOptimization": "Task-based model-tier routing keeps cheap tasks on a fast model and reserves the heavy model for Draft CV; version-keyed run reuse serves a prior output with zero provider calls when input identity + prompt version + resolved model are unchanged; a local pre-score gate filters job listings before any opt-in AI quick-match call; Refresh Analysis re-runs only the core decision chain, never the four expensive downstream artifacts; export is a pure deterministic re-render (never an AI call).",
+    "fallbackStrategy": "Gemini is primary only when an API key is configured. With no key, or after a terminal provider failure (unavailable / rate-limited / timeout / invalid output), each workflow falls back to a typed deterministic generator that satisfies the same Pydantic schema, so local/dev and provider-outage paths never regress shipped behavior. The selection rule lives in the base workflow; provider adapters never decide fallback. A provider-abstraction Protocol with a typed error taxonomy makes the stack swappable (Gemini today; OpenAI/Claude wiring is the documented next step).",
+    "risks": [
+      "Hallucinated facts on resumes — mitigated by Truth Guard deterministic guards + human review before any export",
+      "LLM nondeterminism in verdicts — mitigated by a pure decision engine where AI text is input, never the verdict",
+      "Sensitive PII (resume/JD text) leaking into logs — mitigated by redacted single-line logging and minimal-data prompts",
+      "Model/quota cost blowout — mitigated by the cost-control suite (tiers, run reuse, pre-score, core-only refresh)",
+      "Provider lock-in / outage — mitigated by the provider abstraction and per-workflow deterministic fallback",
+      "Stale analysis presented as current — mitigated by a staleness flag tracking resume/job/profile timestamps"
+    ]
+  },
+  "architecture": {
+    "overview": "A monorepo with two independently deployable surfaces: a Next.js 16 App Router web app (apps/web) and a Python FastAPI backend (apps/api), over a Supabase Postgres database with 19 tables and 29 ordered migrations. The backend owns all AI orchestration, schema validation, scoring, the decision engine, resume/job parsing, export rendering, and persistence; the frontend consumes API contracts and never reaches into backend domain internals.",
+    "frontend": "Next.js 16 (App Router, React Server Components) + React 19 + TypeScript + Tailwind v4 with a custom design system. ~28 page routes including the public marketing/auth surfaces and the protected workspace (dashboard, resumes, jobs, matches with a six-tab analysis shell, tracker, settings, pricing). Clerk handles auth UI; Zod validates forms client- and server-side; server actions and a proxy bridge to the FastAPI API; Playwright covers the primary E2E flows.",
+    "backend": "FastAPI organized in layers (interface routers -> Pydantic schemas -> services incl. an ai/ orchestration package and an export/ rendering package) with Clerk JWKS identity verification at the boundary. ~52 endpoints across 11 routers; ~86 Python modules. Unknown input (HTTP bodies, env vars, DB rows, provider payloads) is parsed into typed DTOs before entering application logic (parse-at-boundary rule). The decision engine is pure code isolated in one module for unit testing.",
+    "database": "Supabase Postgres: user_profiles, resumes, jobs, matches, and per-match AI artifact tables (match_analysis, missing_skill_analyses, resume_suggestions, cover_letters, roadmaps, interview_preps, assistant_insights, draft_cvs), plus cross-cutting tables (ai_workflow_runs, analysis_decisions, activity_feed, applications, resume_versions) and billing (billing_events, billing_credit_ledger). Decisions and the credit ledger are append-only; data is user-owned with cascade deletion for the privacy/deletion path.",
+    "dataFlow": "User input (file/text/URL) -> boundary parser/normalizer (Docling for files, Firecrawl for URLs) -> canonical text persisted -> AI workflow foundation (authorize -> run row -> minimum-data prompt -> Gemini or deterministic fallback -> Pydantic validation + deterministic guards -> persist domain result + output snapshot -> activity event) -> decision engine recompute writes one append-only snapshot -> analysis-package read model composes saved rows (no AI) for the UI.",
+    "security": "Clerk authentication on every protected route and API call; ownership enforced server-side before any user data access. Parse-at-boundary on all untrusted input. Resume/JD raw text and source files are treated as sensitive — never logged in production, minimized in prompts, and deletable by the user. Stripe webhooks are signature-verified and idempotent. RLS-scoped, user-owned data with cascade deletion.",
+    "scalability": "Stateless FastAPI API deployable independently of the web tier and horizontally scalable; expensive AI work is asynchronous (Refresh returns 202 + run-status polling) with server-side concurrency guards (409 on a second in-flight refresh). Cost (the real scaling constraint for an AI product) is controlled by model tiers, version-keyed run reuse, local pre-scoring, and core-only refresh. Export renders on demand with no binary storage."
+  },
+  "engineeringChallenges": [
+    {
+      "title": "Making a trustworthy verdict out of an untrustworthy oracle",
+      "problem": "The product's entire value is one verdict — apply now or improve first. But the obvious source for that verdict, an LLM's own recommendation field, drifts run-to-run, can't be explained, and conflates model-influenced output with the decision itself. A verdict the user can't trust or reproduce is worthless for a high-stakes decision.",
+      "constraints": [
+        "Must be reproducible and explainable to a non-technical user",
+        "Must support an append-only decision history ('Up from Not Recommended')",
+        "Rule constants must be tunable without rewriting history",
+        "Absent module outputs are the common case (a fresh analysis has no suggestions yet)"
+      ],
+      "optionsConsidered": [
+        "Extend the AI assistant_insights row with the new label — rejected: conflates model output with the deterministic verdict and complicates history",
+        "Compute the verdict on read with no persistence — rejected: decision history needs durable snapshots",
+        "Let the frontend compose modules into a verdict — rejected by the maintainability requirement (two vocabularies, logic scattered in the UI)",
+        "Write-on-read snapshots — rejected: undefined input identity, double-writes under concurrent reads, view-triggered history rows"
+      ],
+      "decision": "A pure, server-side, unit-testable decision engine with ordered first-match-wins rules and frozen score bands (80/60/35). LLM text is an INPUT; the deterministic label always wins and records a quality note on disagreement. Snapshots are append-only and written ONLY by an explicit recompute, deduped by an inputs_hash; rules are versioned so history can mark 'the rules changed, not you.'",
+      "tradeoffs": "More moving parts (an engine, an adapter layer, a snapshot table, a recompute discipline) than reading a model field — bought reproducibility, auditability, testability, and a verdict that never silently diverges from its inputs. A per-module input-adapter layer with contract fixtures was needed because saved-output schemas already drift in the wild (e.g. truth_guard_status casing differed between two tables).",
+      "outcome": "One decision engine + one composition endpoint became the contract the whole analysis UI consumes; the frontend stopped stitching modules. Every label and clause is asserted reachable in a unit-test matrix, and a role-family affinity fixture matrix is the spec for directional relevance.",
+      "lessonLearned": "Separate the probabilistic layer from the decision layer. Let the model produce evidence and language; let deterministic code own the judgment, the persistence, and the audit trail. That boundary is what makes an AI feature trustworthy enough to build a product on."
+    },
+    {
+      "title": "Guaranteeing an AI resume tool never lies",
+      "problem": "Every LLM resume tool quietly inflates: it invents metrics, claims skills the candidate doesn't have, and rewrites experience into fiction — which gets candidates caught in interviews. A prompt that says 'don't fabricate' demonstrably does not guarantee it.",
+      "constraints": [
+        "No invented number or unsupported skill may reach an exported document — a hard guarantee, not best-effort",
+        "Must still produce genuinely improved, ATS-aligned bullets",
+        "Must degrade safely when no model is available",
+        "The user must stay in control of borderline claims"
+      ],
+      "optionsConsidered": [
+        "Trust a strongly-worded truthfulness prompt — rejected: prompts cannot guarantee hard constraints",
+        "Post-hoc human-only review with no automated gate — rejected: relies on the user catching every hallucination",
+        "Block all rephrasing to stay safe — rejected: defeats the point of a tailoring tool"
+      ],
+      "decision": "One structured generation call followed by deterministic post-validation guards in code: a hard metrics guard demotes any numeric token absent from the source corpus to 'do_not_use_yet'; a hard keyword-support guard removes any skill/keyword with no source occurrence; a soft XYZ/ATS lint flags weak bullets. Each bullet carries a truth-guard status, and server-side render filtering (authoritative) renders only safe or user-approved bullets. The deterministic fallback copies source text verbatim, which is safe_to_use by construction.",
+      "tradeoffs": "Maintaining mechanical guards and a parallel deterministic generator per workflow is more work than trusting the model — bought a structural guarantee that a fabricated claim cannot reach an export, and the same code path doubles as the offline/outage fallback.",
+      "outcome": "Truth Guard became the product's central trust differentiator and extended to tier-2 bullet edits (a combined polish + verify pass staged server-side so the client can't supply its own status and bypass the gate).",
+      "lessonLearned": "For any hard guarantee, do not trust the prompt — verify in deterministic code after the model returns. The LLM owns the tone; the user owns the information; deterministic guards own the truth."
+    },
+    {
+      "title": "Running a production AI product on free-tier-friendly quota",
+      "problem": "Every AI task originally ran on one model, so a one-line activity description and a full Draft CV drew the same model; Refresh Analysis re-spent quota even when nothing had changed; and matching many saved jobs meant a model call per job. On constrained Gemini quota this both wasted capacity and capped how much the product could do per user — directly threatening prepaid-credit unit economics.",
+      "constraints": [
+        "Existing single-model deployments must keep working with no new env vars",
+        "Raw resume/JD/profile text must never enter a hash, log, or stored column",
+        "Cost cuts must not degrade output quality",
+        "Each optimization must be explicit and auditable"
+      ],
+      "optionsConsidered": [
+        "Per-workflow hardcoded model fields — rejected: scatters model policy across the codebase",
+        "Hash raw input text for caching — rejected: PII must never enter a hash",
+        "Reuse the orchestrator's coarse 'a successful run exists' skip — rejected: can't tell whether inputs actually changed",
+        "Overload the existing force flag for 'analyze again' — rejected: conflates two distinct behaviors"
+      ],
+      "decision": "Three composable patterns: (1) a single task->tier policy map (resolve_model) so no service hardcodes a model and cheap tasks route to a fast model; (2) version-keyed run reuse — serve the prior output with zero provider calls when a SHA-256 over redaction-safe input identity (row ids + updated_at only), the prompt version, and the resolved model all match; (3) a local pre-score gate before opt-in AI quick-match. A distinct force_refresh ('Analyze again anyway') bypasses reuse precisely.",
+      "tradeoffs": "Each participating workflow re-fetches its identity rows to compute the hash on every run (cheap vs. a model call), and a genuine 're-roll' of model nondeterminism now requires an explicit 'Analyze again anyway.' Bought: repeated refresh on unchanged data costs zero model calls, with an explicit, auditable reuse key (durable columns + a 'cached' log field).",
+      "outcome": "AI cost became a controllable, auditable function of real input changes rather than user clicks — a prerequisite for the prepaid-credit model — without changing the user-visible freshness signals.",
+      "lessonLearned": "Treat model calls as expensive I/O: route them by stakes, cache them on redaction-safe identity, and pre-filter before you spend. Cost control is a first-class feature of a real AI product, not an afterthought."
+    },
+    {
+      "title": "Deterministic, ATS-safe document rendering from a probabilistic source",
+      "problem": "An AI-generated CV must export to PDF/DOCX/Markdown that ATS parsers can read, fit a sensible page count, look consistent, and be reproducible later — from JSON a model produced and a user partially approved. The model's page-count and density opinions can't be trusted as ground truth.",
+      "constraints": [
+        "ATS-parseable: single column, no tables/charts/icons/images, copy-paste preserves reading order",
+        "Page count must respect experience level, not the model's whim",
+        "Web preview, PDF, DOCX, and Markdown must show identical content",
+        "Never silently shrink or rewrite a user-approved CV"
+      ],
+      "optionsConsidered": [
+        "Headless-Chromium (Puppeteer) rendering as suggested by the brief — rejected: re-splits the AI surface across stacks and adds a heavy dependency",
+        "Trust the model's recommended page count — rejected: deterministic policy from years-of-experience is more reliable",
+        "Rewrite/paraphrase bullets to fit the page — rejected: violates Truth Guard and user approval",
+        "WeasyPrint for PDF — adopted then swapped to fpdf2 when native Pango/cairo libraries were unavailable in the target environment"
+      ],
+      "decision": "A single shared render model is the only path from CV JSON to any visible document, so all formats render identically. A deterministic page policy derived from years-of-experience clamps the model's recommendation; compression is selection-only, ordered, and deterministic, with a protected floor (metric/keyword bullets never dropped) and a machine-readable report. Export is not an AI run — it re-renders from the stored version on demand with no binary persisted.",
+      "tradeoffs": "Building a deterministic layout/compression engine and embedding subsetted Unicode fonts is more work than handing HTML to a browser — bought ATS-safety, reproducibility, format parity, and a guarantee that export never rewrites approved content. The render model as a durable contract made the WeasyPrint->fpdf2 swap invisible to preview/DOCX.",
+      "outcome": "PDF/DOCX/Markdown export ships on one render model with versioned drafts, a user page-override within policy, and a compression report so a shrink is never silent.",
+      "lessonLearned": "When a deterministic artifact comes from a probabilistic source, put a deterministic serializer and policy layer between the model and the output — and make that serializer the single source of truth for every format."
+    },
+    {
+      "title": "A reliability contract every AI feature inherits",
+      "problem": "Eleven distinct AI features could each validate differently, fail differently, log differently, and leak resume text into production logs differently — an unmaintainable, unsafe sprawl.",
+      "constraints": [
+        "Sensitive resume/JD text must never appear in logs or provider payloads in production",
+        "Invalid model JSON must not crash a request",
+        "A failed generation must not destroy canonical user content",
+        "New workflows should get reliability for free"
+      ],
+      "optionsConsidered": [
+        "Per-feature ad-hoc AI calls — rejected: inconsistent failure and logging behavior",
+        "A thin shared HTTP client only — rejected: doesn't standardize validation, status mapping, or persistence discipline"
+      ],
+      "decision": "One BaseAIWorkflow spine: authorize/ownership -> insert a run row -> load minimum input -> standard truthfulness preamble -> provider call with single retry on invalid JSON OR deterministic fallback -> Pydantic validation -> postprocess -> confidence->status mapping -> persist domain result + output snapshot -> activity event -> standard envelope. A typed error-code taxonomy and one redacted JSON log line per run are part of the contract.",
+      "tradeoffs": "An upfront abstraction with real surface area — repaid by every one of 11 workflows inheriting retries, typed errors, fallback, redacted logging, and run accounting for free, plus a single place to add cost-control (tiers, reuse) later.",
+      "outcome": "All AI features share one reliability, observability, and cost contract; failed runs still record a run row + activity event with no partial domain write, and confidence below 0.5 routes a result to needs_review without losing it.",
+      "lessonLearned": "Invest in the shared AI spine early. The orchestration contract — validation, retry, fallback, redaction, run accounting — is where AI reliability actually lives, and it pays back on every feature you add afterward."
+    }
+  ],
+  "metrics": [
+    { "label": "AI workflows on a shared foundation", "value": "11", "type": "actual", "featured": true, "description": "Match analysis, missing skills, resume suggestions, quick match, cover letter, roadmap, interview prep, draft CV, dashboard summary, assistant insight, activity description — each with a deterministic fallback." },
+    { "label": "Backend API endpoints", "value": "~52", "type": "actual", "featured": true, "description": "FastAPI route handlers across 11 routers." },
+    { "label": "Database tables / migrations", "value": "19 tables / 29 migrations", "type": "actual", "featured": true, "description": "Supabase Postgres, ordered migrations across periods 1-15, including append-only ledgers and decision snapshots." },
+    { "label": "Backend code", "value": "~15,600 LOC Python", "type": "actual", "description": "apps/api/app across ~86 modules (excludes tests)." },
+    { "label": "Frontend code", "value": "~19,000 LOC TypeScript/TSX", "type": "actual", "description": "apps/web/src across ~140 modules and ~28 page routes." },
+    { "label": "Automated tests", "value": "33 backend pytest modules (~9,500 LOC) + 4 Playwright E2E specs", "type": "actual", "description": "Covers AI workflows, the decision-engine rule matrix, export rendering, model routing, run reuse, and primary browser flows." },
+    { "label": "Architecture decision records", "value": "27 ADRs", "type": "actual", "featured": true, "description": "Durable decisions with context, alternatives, tradeoffs, and consequences (docs/decisions)." },
+    { "label": "Delivery periods / commits", "value": "18 story periods, 36 commits", "type": "actual", "description": "Shipped between 2026-06-05 and 2026-06-15 (agent-assisted, harness-driven development)." },
+    { "label": "Redundant model calls on unchanged refresh", "value": "Eliminated", "type": "actual", "featured": true, "description": "Version-keyed run reuse serves the prior output with zero provider calls when input identity, prompt version, and resolved model are unchanged." },
+    { "label": "Fabricated claims reaching an export", "value": "0 by design", "type": "actual", "featured": true, "description": "Deterministic Truth Guard metrics/keyword guards + authoritative server-side render filtering structurally prevent invented numbers or unsupported skills from exporting." },
+    { "label": "Onboarding friction reduction", "value": "1 upload bootstraps the workspace", "type": "estimated", "description": "Qualitative: Docling import + AI candidate-profile extraction removes manual resume re-entry; not measured against real users." },
+    { "label": "Accessibility target", "value": "WCAG AAA (AA enforced floor)", "type": "estimated", "description": "Stated target for new/reworked surfaces; not yet fully audited across the app." }
+  ],
+  "screenshots": [
+    { "title": "Decision-first job analysis (verdict header)", "path": "screenshots/01-job-analysis-overview.png", "description": "The /matches/:id overview: a plain-language verdict badge, match score, risk, qualitative confidence, then evidence — the signature surface.", "placement": "hero", "displayOrder": 1 },
+    { "title": "Six-tab analysis shell", "path": "screenshots/02-analysis-tabs.png", "description": "The fixed Overview / Skill Gaps / Resume Strategy / Application Materials / Interview Prep / Advanced shell whose order never changes.", "placement": "features", "displayOrder": 2 },
+    { "title": "Truth Guard resume suggestions", "path": "screenshots/03-truth-guard-suggestions.png", "description": "Tailored bullets tagged Safe to use / Needs confirmation / Do not use yet, with evidence and the approve/edit/reject review.", "placement": "features", "displayOrder": 3 },
+    { "title": "Draft CV + ATS-safe export", "path": "screenshots/04-draft-cv-export.png", "description": "The generated Tailored CV with PDF/DOCX/Markdown export and the compression report.", "placement": "features", "displayOrder": 4 },
+    { "title": "Skill gaps & 4-week roadmap", "path": "screenshots/05-roadmap.png", "description": "Typed skill gaps (true/wording/proof) and the four-week roadmap with deliverables and earned resume bullets.", "placement": "features", "displayOrder": 5 },
+    { "title": "Advanced tab — AI workflow panel & decision history", "path": "screenshots/06-advanced-workflow-panel.png", "description": "Per-step workflow status, provider/model, numeric confidence, and the append-only decision history behind Advanced.", "placement": "architecture", "displayOrder": 6 },
+    { "title": "Dashboard", "path": "screenshots/07-dashboard.png", "description": "AI summary, recent activity feed, and the Analyze New Job CTA.", "placement": "features", "displayOrder": 7 },
+    { "title": "Pricing & prepaid credits", "path": "screenshots/08-pricing-credits.png", "description": "Starter/Builder/Pro credit packs with Stripe-hosted checkout.", "placement": "results", "displayOrder": 8 }
+  ],
+  "portfolioSections": {
+    "hero": {
+      "headline": "ApplyWise — the AI career copilot that tells you the truth",
+      "subheadline": "A full-stack AI product that analyzes resume-to-job fit for engineers breaking into AI roles and answers one question honestly: apply now, or improve first. Verdict first, evidence second, mechanics last.",
+      "ctaText": "See the case study"
+    },
+    "problem": "Engineers transitioning into AI/LLM roles waste effort applying to jobs they aren't ready for, and the resume tools that promise to help mostly inflate claims to beat filters — which backfires in interviews. The real need is honest triage: which jobs to apply to now, which to improve for first, and exactly what to build or learn before applying. No tool was willing to say 'not yet.'",
+    "solution": "ApplyWise is a full-stack AI copilot (Next.js 16 + FastAPI + Supabase + Google Gemini) that parses resumes and job descriptions into structured data, recomputes a weighted fit score server-side, and runs 11 schema-validated AI workflows for analysis, truth-guarded tailoring, ATS-safe export, roadmaps, and interview prep. A deterministic decision engine turns those outputs into one of four plain-language verdicts — AI text is an input, never the verdict — and a Truth Guard system makes the product structurally incapable of exporting a fabricated claim.",
+    "architecture": "A monorepo with two independently deployable surfaces: a Next.js App Router frontend that consumes API contracts, and a FastAPI backend that owns all AI orchestration, validation, scoring, the decision engine, and export rendering over a 19-table Supabase Postgres schema. Every AI feature runs one shared workflow spine (authorize -> run row -> minimum-data prompt -> Gemini or deterministic fallback -> Pydantic validation + deterministic guards -> persist + activity event -> standard envelope). Unknown input is parsed at the boundary into typed DTOs; the decision engine is pure, isolated code with a unit-tested rule matrix.",
+    "results": "An MVP-feature-complete product spanning 11 AI workflows, ~52 API endpoints, a 19-table schema, prepaid-credits billing, and a from-scratch commercial design system — built solo across 18 delivery periods and documented with 27 architecture decision records. The applied-AI engineering is the headline: a trustworthy deterministic verdict over probabilistic inputs, a Truth Guard that can't be bypassed, a cost-control suite (model tiers + version-keyed run reuse + local pre-score) that makes free-tier-friendly models viable in production, and a provider abstraction with per-workflow deterministic fallbacks so outages never regress behavior.",
+    "lessonsLearned": "Building a product on top of an LLM is mostly about drawing boundaries around it. Separate the probabilistic layer (evidence, language) from the deterministic layer (judgment, persistence, guarantees). Never trust a prompt for a hard guarantee — verify in code after the model returns. Treat model calls as expensive I/O to be routed, cached, and pre-filtered. And invest early in the shared AI spine — validation, retry, fallback, redaction, run accounting — because that contract is where reliability actually lives, and it pays back on every feature you add."
+  },
+  "resumeBullets": {
+    "concise": [
+      "Built ApplyWise, a full-stack AI career copilot (Next.js 16, FastAPI, Supabase Postgres, Google Gemini) with 11 AI workflows, ~52 API endpoints, and a 19-table schema — solo, across 18 delivery periods.",
+      "Designed a deterministic decision engine that converts probabilistic LLM outputs into one of four auditable, plain-language verdicts, with append-only versioned decision snapshots.",
+      "Engineered a Truth Guard system that structurally prevents AI-tailored resumes from exporting any fabricated metric or unsupported skill.",
+      "Cut LLM quota cost via task-based model tiers, version-keyed run reuse, and a local pre-score gate, making a free-tier-friendly model viable in production."
+    ],
+    "recruiterFriendly": [
+      "Independently designed and built ApplyWise, an AI-powered career copilot that helps software engineers decide whether to apply for AI roles now or improve their resume first — owning product, architecture, AI systems, backend, frontend, and the design system.",
+      "Shipped 11 AI features (resume analysis, skill-gap detection, resume tailoring, ATS-safe CV export, roadmaps, interview prep, cover letters) on a single reliable workflow foundation with automated tests across backend and browser flows.",
+      "Built real monetization with Stripe prepaid credits (webhook-confirmed, append-only ledger) and a commercial-grade, accessible design system with full light/dark support.",
+      "Documented 27 architecture decisions covering tradeoffs in AI reliability, cost control, and data privacy — demonstrating senior-level engineering judgment, not just feature output."
+    ],
+    "seniorEngineer": [
+      "Architected a two-surface monorepo (Next.js 16 web + FastAPI Python API + Supabase Postgres) with strict layer boundaries, parse-at-boundary input handling, and an independently deployable API; ~15.6K LOC Python and ~19K LOC TypeScript.",
+      "Modeled a 19-table Postgres schema across 29 ordered migrations using append-only ledgers and decision snapshots (billing, decisions, AI run log) so balances and verdicts are folds over immutable history rather than mutable fields.",
+      "Established a reliability contract inherited by every AI feature — schema validation with retry, typed error taxonomy, per-workflow deterministic fallback, PII-redacted single-line logging, and run accounting — and a pure, unit-tested decision engine isolated from I/O.",
+      "Drove delivery with 27 architecture decision records capturing alternatives and tradeoffs, and 33 backend pytest modules plus Playwright E2E covering the rule matrix, export rendering, model routing, and run reuse."
+    ],
+    "aiEngineer": [
+      "Built an 11-workflow AI orchestration foundation on FastAPI + Google Gemini with strict Pydantic structured-output validation, single-retry on invalid JSON, confidence-to-status mapping, and a typed deterministic fallback generator per workflow so provider outages and local/dev never regress shipped behavior.",
+      "Architected a deterministic decision engine that treats LLM output as an input, never the verdict — ordered first-match-wins rules over recomputed scores, append-only snapshots deduped by an input hash, and versioned rules — producing reproducible, auditable verdicts over a probabilistic source.",
+      "Engineered an anti-hallucination Truth Guard: deterministic post-validation guards (a metrics guard demoting any model-invented number, a keyword-support guard removing unsupported skills) plus authoritative server-side render filtering, guaranteeing no fabricated claim reaches an exported document.",
+      "Reduced LLM cost on constrained quota with a task->tier model router, version-keyed run reuse (SHA-256 over redaction-safe input identity to skip unchanged re-runs), and a local pre-score gate before opt-in AI matching — without degrading output quality.",
+      "Implemented a Protocol-based provider abstraction with a typed error taxonomy (unavailable/rate-limited/timeout/invalid-output) making the AI stack swappable across Gemini/OpenAI/Claude, and enforced PII minimization in prompts and logs for sensitive resume/JD data."
+    ]
+  },
+  "interviewTalkingPoints": [
+    "Why the verdict is deterministic, not the model's recommendation: how I separated the probabilistic layer (evidence + language) from the decision layer (judgment + persistence) so verdicts are reproducible and auditable, and why AI text is an input that the engine can override.",
+    "How Truth Guard actually prevents hallucinated resume claims: a strongly-worded prompt is not a guarantee, so I enforce truthfulness with deterministic post-validation guards in code (metrics guard, keyword-support guard) and authoritative server-side render filtering — the client can't bypass the export gate.",
+    "Designing AI cost control as a feature: task-based model tiers, version-keyed run reuse keyed on a redaction-safe input hash (never raw PII), and a local pre-score gate before opt-in AI calls — and why I kept force_refresh distinct from the orchestrator's coarse force flag.",
+    "The shared AI workflow foundation: one spine (authorize -> run row -> minimum-data prompt -> provider or deterministic fallback -> Pydantic validation -> persist + activity event -> standard envelope) so 11 features inherit retries, typed errors, fallback, and redacted logging for free.",
+    "Why every AI workflow has a deterministic fallback that satisfies the same schema, and how that single decision gives me resilience, free local/dev, and testability at once.",
+    "Append-only data design: billing credits and decision history as ledgers/snapshots, with balances and verdicts computed as folds over immutable rows — and how inputs_hash dedupes snapshots and prevents view-triggered history rows.",
+    "Privacy-by-design for sensitive resume/JD text: minimized data in prompts, PII never in logs or hashes, user-owned data with cascade deletion, and signature-verified idempotent Stripe webhooks.",
+    "A real production tradeoff under environment constraints: swapping the PDF renderer (WeasyPrint -> fpdf2) without changing preview/DOCX, because the shared render model was the durable contract.",
+    "How I used an agent-driven development harness (27 ADRs, story packets, a validation matrix) to ship a large, well-architected system quickly while keeping engineering judgment — the architecture and decisions — firmly human-owned."
+  ],
+  "linkedinPost": "I built ApplyWise: an AI career copilot for engineers breaking into AI roles — and the hardest part wasn't the AI, it was making the AI trustworthy.\n\nMost AI resume tools quietly inflate your experience to beat filters. That backfires in interviews. ApplyWise does the opposite: it leads with a plain-language verdict — apply now, or improve first — and it will tell you 'not yet' when that's the truth.\n\nThree engineering decisions I'm proud of:\n\n1) The verdict is deterministic, not the model's opinion. An LLM that grades its own confidence drifts run-to-run and can't be explained. So I built a pure, unit-tested decision engine where AI text is an INPUT, never the verdict — with append-only, versioned decision snapshots so history can say 'the rules changed, not you.'\n\n2) Truth Guard makes it structurally unable to lie. A prompt that says 'don't fabricate' doesn't guarantee anything. So after the model returns, deterministic guards demote any invented number and strip any unsupported skill, and server-side filtering means a fabricated claim cannot reach an exported resume.\n\n3) Cost control is a feature, not an afterthought. To run on free-tier-friendly quota: task-based model tiers, version-keyed run reuse (skip the model entirely when nothing changed), and a local pre-score before any opt-in AI call.\n\nThe stack: Next.js 16 + React 19, FastAPI + Python, Supabase Postgres, Google Gemini. 11 AI workflows on one reliability spine (schema validation, retry, per-workflow deterministic fallback, PII-redacted logging), ~52 endpoints, a 19-table schema, prepaid-credits billing on Stripe, and a from-scratch commercial design system — built solo and documented with 27 architecture decision records.\n\nThe lesson: building on an LLM is mostly about drawing boundaries around it. Separate the probabilistic layer from the deterministic one, and never trust a prompt for a hard guarantee — verify in code.\n\n#AIEngineering #LLM #FullStack #FastAPI #NextJS #AppliedAI"
+}

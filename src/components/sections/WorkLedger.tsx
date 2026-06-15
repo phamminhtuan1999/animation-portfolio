@@ -112,12 +112,16 @@ function LedgerRow({ project, index, total, progress }: LedgerRowProps) {
     { label: "Timeline", value: project.timeline },
   ];
 
+  // Rich case studies override the route; the rest use the thin /work page.
+  const caseStudyHref = project.caseStudyHref ?? `/work/${project.slug}`;
+
   return (
     <article
       /* Per-project anchor so case-study Back links land on this exact row. */
       id={`project-${project.slug}`}
       className={styles.row}
-      style={{ zIndex: index }}
+      // --tint feeds the canvas glow behind the mockup (inherits to the card).
+      style={{ zIndex: index, ["--tint" as string]: project.tint } as CSSProperties}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => {
         setHovered(false);
@@ -149,7 +153,7 @@ function LedgerRow({ project, index, total, progress }: LedgerRowProps) {
               ))}
             </div>
             <div className={styles.cta}>
-              <MagneticPill href={`/work/${project.slug}`} className={styles.ctaPill}>
+              <MagneticPill href={caseStudyHref} className={styles.ctaPill}>
                 Case study <span className={styles.ctaArrow}>↗</span>
               </MagneticPill>
             </div>
@@ -157,7 +161,7 @@ function LedgerRow({ project, index, total, progress }: LedgerRowProps) {
           {/* The whole canvas opens the case study — the hover pill is its affordance. */}
           <Link
             className={styles.canvasCol}
-            href={`/work/${project.slug}`}
+            href={caseStudyHref}
             aria-label={`Open case study: ${project.title}`}
           >
             <DeviceMock project={project} />

@@ -48,11 +48,9 @@
   height: var(--card-h);
   overflow: clip;
   border-radius: var(--radius-md);
-  background: linear-gradient(
-    90deg,
-    var(--col-warm) var(--split),
-    var(--bg-ink) var(--split)
-  );
+  /* Warm base for the metadata column; the canvas column paints its own
+     tinted dark treatment on top (see .canvasCol). */
+  background: var(--col-warm);
   box-shadow: var(--shadow-float);
   transform-origin: center center;
   will-change: transform;
@@ -193,6 +191,15 @@
   place-items: center;
   padding: 8vh 5vw;
   min-width: 0;
+  /* Deep charcoal panel (Linear/Vercel-style) with a soft project-tinted glow
+     blooming behind the mockup, instead of a flat black fill. */
+  background:
+    radial-gradient(
+      115% 80% at 50% 38%,
+      color-mix(in oklab, var(--tint, #2a2d31) 34%, transparent) 0%,
+      transparent 60%
+    ),
+    linear-gradient(155deg, #20242a 0%, #15181c 46%, #0d0f12 100%);
 }
 
 /* ---------- Hover "Open" chip (cursor-following) ---------- */
@@ -328,7 +335,7 @@
   /* Canvas fills whatever height the text leaves; the mock is centered and
      anything past the card edge clips against the rounded corners. */
   .canvasCol {
-    background: var(--bg-ink);
+    /* Keep the tinted charcoal gradient from the base rule. */
     padding: 14px 18px 18px;
     min-height: 0;
     overflow: hidden;

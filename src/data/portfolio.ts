@@ -25,11 +25,61 @@ export interface Project {
   outcome: string;
   /** Which placeholder device frame the canvas renders. */
   device: "laptop" | "phone";
+  /**
+   * Real screenshot shown inside the device frame (object-fit: cover from the
+   * top). When omitted, the abstract placeholder art renders instead.
+   */
+  image?: string;
+  /**
+   * Override for the "Case study" link. Defaults to `/work/<slug>` (the thin
+   * résumé case study); rich, generated case studies point at `/projects/<slug>`.
+   */
+  caseStudyHref?: string;
 }
 
 export const PROJECTS: Project[] = [
   {
     idx: "01",
+    slug: "applywise",
+    year: "2026",
+    title: "ApplyWise — an AI career copilot for engineers breaking into AI roles",
+    headline: "Building an AI copilot that *tells the truth* — apply now, or improve first.",
+    tint: "#0E3B2E",
+    blurb:
+      "A full-stack AI product that analyzes resume-to-job fit and answers one question honestly — apply now, or improve first. Built solo: 11 schema-validated AI workflows, a deterministic decision engine, and a Truth Guard that structurally can't export a fabricated claim.",
+    discipline: "Next.js 16 · FastAPI · Supabase · Google Gemini",
+    role: "Solo Full-Stack & Applied AI Engineer",
+    timeline: "2026 · solo · MVP feature-complete",
+    intro:
+      "ApplyWise analyzes resume-to-job fit for engineers transitioning into AI roles and answers one question honestly: apply now, or improve first. Verdict first, evidence second, mechanics last.",
+    outcome:
+      "An MVP-feature-complete product spanning 11 AI workflows, ~52 API endpoints, a 19-table schema, prepaid-credits billing, and a from-scratch design system — with a deterministic verdict engine and a Truth Guard that makes fabricated claims structurally impossible to export.",
+    device: "laptop",
+    image: "/projects/applywise/screenshots/01-job-analysis-overview.png",
+    caseStudyHref: "/projects/applywise",
+  },
+  {
+    idx: "02",
+    slug: "autoquiz",
+    year: "2026",
+    title: "AutoQuiz — turn any PDF into AI study material in seconds",
+    headline: "Turning any PDF into *gradeable* AI practice — quizzes, cram sheets, mock exams.",
+    tint: "#2B1E5C",
+    blurb:
+      "A full-stack AI study SaaS that turns any PDF into three tiers of gradeable practice — auto-scored quizzes, rapid cram sheets, and timed mock exams with AI rubric-graded essays. Built solo on one resilient Gemini pipeline, credit-metered billing that can't double-charge, and exactly-once Stripe payments.",
+    discipline: "Next.js 16 · React 19 · Supabase · Stripe · Google Gemini",
+    role: "Solo Full-Stack & Applied AI Engineer",
+    timeline: "2025–26 · solo · MVP feature-complete",
+    intro:
+      "AutoQuiz turns uploaded PDFs into three tiers of AI-generated study material — auto-graded multiple-choice quizzes, rapid cram sheets, and full timed mock exams with rubric-graded essays — on a credit-metered SaaS backed by Google Gemini, Supabase, and Stripe.",
+    outcome:
+      "An MVP-feature-complete product: three AI generation tiers on one resilient Gemini pipeline, credit-metered billing with idempotent Stripe payments, AI rubric grading for essays, and campus/global leaderboards — ~7,800 lines of TypeScript built solo, with a strict JSON contract and runtime model selection that survives Gemini's frequent renames.",
+    device: "laptop",
+    image: "/projects/autoquiz/screenshots/01-landing.png",
+    caseStudyHref: "/projects/autoquiz",
+  },
+  {
+    idx: "03",
     slug: "government-disclosure-system",
     year: "2022",
     title: "Government Disclosure System — secure financial filing for state-level transactions",
@@ -47,7 +97,7 @@ export const PROJECTS: Project[] = [
     device: "laptop",
   },
   {
-    idx: "02",
+    idx: "04",
     slug: "healthcare-management-system",
     year: "2023",
     title: "Healthcare Management System — multi-tenant platform for hospitals & clinics",
@@ -65,7 +115,7 @@ export const PROJECTS: Project[] = [
     device: "laptop",
   },
   {
-    idx: "03",
+    idx: "05",
     slug: "ipts-tax-management-system",
     year: "2023",
     title: "IPTS — tax management system for U.S. tax users",
@@ -83,7 +133,7 @@ export const PROJECTS: Project[] = [
     device: "laptop",
   },
   {
-    idx: "04",
+    idx: "06",
     slug: "tier-1-retail-platform",
     year: "2020",
     title: "Tier-1 Retail Platform — e-commerce backend at catalogue scale",

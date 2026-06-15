@@ -17,8 +17,12 @@ const SECTIONS = [
   { id: "outcome", label: "Outcome" },
 ];
 
+// Projects with their own rich case study (caseStudyHref) live at /projects/<slug>,
+// not here — exclude them so this thin route never shadows them.
+export const dynamicParams = false;
+
 export function generateStaticParams() {
-  return PROJECTS.map((p) => ({ slug: p.slug }));
+  return PROJECTS.filter((p) => !p.caseStudyHref).map((p) => ({ slug: p.slug }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -44,7 +48,10 @@ export default async function CaseStudyPage({ params }: Props) {
   if (index === -1) notFound();
 
   const project = PROJECTS[index];
+  // This thin route only serves résumé projects; rich ones have caseStudyHref.
+  if (project.caseStudyHref) notFound();
   const next = PROJECTS[(index + 1) % PROJECTS.length];
+  const nextHref = next.caseStudyHref ?? `/work/${next.slug}`;
   const name = project.title.split("—")[0].trim();
 
   return (
@@ -110,7 +117,7 @@ export default async function CaseStudyPage({ params }: Props) {
           <p className={styles.sectionBody}>{project.outcome}</p>
         </section>
 
-        <Link className={styles.next} href={`/work/${next.slug}`}>
+        <Link className={styles.next} href={nextHref}>
           <span className={styles.nextLabel}>Next project</span>
           <span className={styles.nextTitle}>
             {next.title.split("—")[0].trim()} <span aria-hidden>→</span>

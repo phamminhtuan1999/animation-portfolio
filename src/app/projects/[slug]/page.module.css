@@ -1,0 +1,126 @@
+.main {
+  display: flex;
+  flex-direction: column;
+}
+
+.container {
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 40px var(--pad-x) clamp(56px, 9vh, 104px);
+}
+
+/* Hero spans the full container; below it, a sticky TOC rail + reading column. */
+.layout {
+  display: grid;
+  grid-template-columns: 180px minmax(0, 1fr);
+  gap: clamp(36px, 5vw, 72px);
+  margin-top: clamp(56px, 9vh, 104px);
+}
+
+.body {
+  min-width: 0;
+  /* Each CaseStudySection owns its own top rhythm via padding. */
+}
+
+/* ---------- Shared prose + summary bits ---------- */
+
+.prose {
+  margin: 0;
+  max-width: 72ch;
+  font-size: var(--fs-body);
+  line-height: 1.75;
+  color: var(--text-secondary);
+  text-wrap: pretty;
+}
+
+/* ---------- Problem → Solution split ---------- */
+
+.split {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(28px, 4vw, 56px);
+}
+
+.splitBlock {
+  min-width: 0;
+}
+
+.splitLabel {
+  margin: 0 0 14px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border-light);
+  font-family: var(--font-interface);
+  font-size: var(--fs-meta);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent-green-ink);
+}
+
+.split .prose {
+  font-size: var(--fs-small);
+  line-height: 1.7;
+}
+
+/* ---------- Architecture diagram note ---------- */
+
+.diagramNote {
+  margin: clamp(20px, 3vh, 28px) 0 0;
+  max-width: 80ch;
+  font-size: var(--fs-small);
+  line-height: 1.65;
+  color: var(--text-secondary);
+  text-wrap: pretty;
+}
+
+/* ---------- Results: lessons callout ---------- */
+
+.callout {
+  margin-top: clamp(28px, 4vh, 44px);
+  padding: clamp(24px, 3vw, 36px);
+  border: 1px solid var(--border-light);
+  border-left: 2px solid var(--accent-green);
+  border-radius: var(--radius-md);
+  background: var(--bg-elevated);
+}
+
+.calloutLabel {
+  margin: 0 0 14px;
+  font-family: var(--font-interface);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent-green-ink);
+}
+
+.calloutText {
+  margin: 0;
+  max-width: 78ch;
+  font-family: var(--font-display);
+  font-size: var(--fs-lead);
+  font-style: italic;
+  line-height: 1.55;
+  color: var(--text-primary);
+  text-wrap: pretty;
+}
+
+/* ---------- Mobile ---------- */
+
+@media (max-width: 880px) {
+  .container {
+    padding: 28px 6vw 14vh;
+  }
+
+  .layout {
+    grid-template-columns: 1fr;
+    gap: 24px;
+    margin-top: clamp(40px, 7vh, 72px);
+  }
+
+  .split {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+}
