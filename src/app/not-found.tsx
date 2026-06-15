@@ -3,7 +3,8 @@ import Link from "next/link";
 import styles from "./not-found.module.css";
 
 export const metadata: Metadata = {
-  title: "Page not found — Studio Portfolio",
+  // Root layout's title template appends "— Tuan Pham".
+  title: "Page not found",
 };
 
 /** Branded, in-voice 404 — a way back, never a dead end. */

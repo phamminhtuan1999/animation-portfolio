@@ -6,9 +6,8 @@ import { Annotation } from "@/components/ui/Annotation";
 import styles from "./WorkWithMe.module.css";
 
 const LINKS = [
-  { label: "Email", href: "mailto:hello@example.com", accent: false },
-  { label: "LinkedIn", href: "https://www.linkedin.com", accent: false },
-  { label: "@studioportfolio", href: "https://www.instagram.com", accent: true },
+  { label: "phamminhtuan1999@gmail.com", href: "mailto:phamminhtuan1999@gmail.com", accent: true, newTab: false },
+  { label: "Résumé (PDF)", href: "/resume.pdf", accent: false, newTab: true },
 ];
 
 /**
@@ -49,6 +48,8 @@ export function WorkWithMe({ id }: { id?: string }) {
             <a
               key={l.label}
               href={l.href}
+              target={l.newTab ? "_blank" : undefined}
+              rel={l.newTab ? "noopener noreferrer" : undefined}
               className={l.accent ? styles.linkAccent : styles.link}
             >
               {l.label}

@@ -16,7 +16,7 @@ import styles from "./MenuDock.module.css";
 // the Lenis click interceptor turns them into smooth glides.
 const LINKS = [
   { label: "Work", href: "/#work" },
-  { label: "Play", href: "/#play" },
+  { label: "Career", href: "/#play" },
   { label: "About", href: "/#about" },
 ];
 
@@ -267,8 +267,15 @@ export function MenuDock() {
           )}
         </AnimatePresence>
 
-        {/* Placeholder href — swap in the actual resume file when available. */}
-        <motion.a layout className={styles.pill} href="#" transition={slowMoSpring}>
+        {/* Résumé PDF, served from /public. Opens in a new tab. */}
+        <motion.a
+          layout
+          className={styles.pill}
+          href="/resume.pdf"
+          target="_blank"
+          rel="noopener noreferrer"
+          transition={slowMoSpring}
+        >
           Resume
         </motion.a>
       </motion.nav>

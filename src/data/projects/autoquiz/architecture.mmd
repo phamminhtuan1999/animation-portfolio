@@ -1,0 +1,62 @@
+%% AutoQuiz — System Architecture
+%% PDF -> AI study material: Next.js 16 (App Router) + Supabase Postgres + Google Gemini + Stripe
+flowchart TD
+    User([Student])
+
+    subgraph Browser["Browser — Next.js 16 client"]
+        UI[Landing · Uploader · Quiz/Cram/Mock-exam<br/>Dashboard · Leaderboard<br/>claymorphism UI · next-themes]
+        PDF[pdfjs-dist<br/>client-side PDF text extraction]
+    end
+
+    subgraph App["Next.js 16 App Router (single app)"]
+        Proxy[proxy.ts middleware<br/>refresh Supabase session]
+        Actions[Server Actions 'use server'<br/>TRUST BOUNDARY<br/>re-check auth + credits]
+        Routes[Route Handlers<br/>checkout · webhook · auth callback · mock-exam API]
+        Gem[lib/gemini.ts<br/>runtime model selection<br/>strip-fences -> parse -> validate]
+    end
+
+    subgraph Gen["3 AI generation tiers"]
+        Quiz[Quiz · 1 credit<br/>N MCQs · easy→extreme]
+        Cram[Cram · 3 credits<br/>10 nuggets + 20 blitz]
+        Mock[Mock Exam · 5 credits<br/>30 MCQs + 2 rubric essays<br/>AI grading + feedback]
+    end
+
+    Gemini[[Google Gemini<br/>gemini-3.0-flash + fallbacks]]
+
+    subgraph Data["Supabase Postgres — RLS + SECURITY DEFINER RPCs"]
+        Profiles[(profiles<br/>credits · university)]
+        Quizzes[("quizzes<br/>JSONB: QuizQuestion[] OR CramResult")]
+        Exams[(mock_exams<br/>lifecycle · answers · AI scores)]
+        Attempts[(question_attempts<br/>leaderboard signal)]
+        Pay[(payment_events<br/>idempotency ledger · PK session_id)]
+        RPC[/add_credits · deduct_credit<br/>deduct_credits · handle_new_user/]
+    end
+
+    Stripe[[Stripe<br/>Checkout + signed webhooks]]
+    Auth[[Supabase Auth<br/>Google OAuth + email/password]]
+
+    User --> UI
+    UI --> PDF
+    PDF -->|documentText| Actions
+    UI -.session.-> Proxy
+    Proxy -. getUser .-> Auth
+
+    Actions --> Gem
+    Gem --> Quiz
+    Gem --> Cram
+    Gem --> Mock
+    Quiz --> Gemini
+    Cram --> Gemini
+    Mock --> Gemini
+
+    Actions -->|insert result| Quizzes
+    Actions -->|insert exam| Exams
+    Actions -->|deduct via RPC| RPC
+    RPC --> Profiles
+    UI -->|record answer| Attempts
+
+    User -->|buy credits| Routes
+    Routes -->|Checkout session| Stripe
+    Stripe -->|signed webhook| Routes
+    Routes -->|idempotent insert THEN add_credits| Pay
+    Pay --> RPC

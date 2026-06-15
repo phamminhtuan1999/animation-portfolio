@@ -25,21 +25,58 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://studio-portfolio.example.com"),
-  title: "Studio Portfolio — UI Kit",
+  // TODO: replace with your live domain — used to absolutize OG/canonical URLs.
+  metadataBase: new URL("https://tuanpham.dev"),
+  title: {
+    default: "Tuan Pham — Senior Backend Engineer (Node.js, .NET, AWS)",
+    template: "%s — Tuan Pham",
+  },
   description:
-    "A boutique-agency personal portfolio: editorial serif display, clean sans interface, one electric lime accent, and spring-physics motion.",
+    "Minh Tuan Pham is a Senior Backend Engineer with 4+ years building high-availability distributed systems in Node.js (NestJS), .NET 8, and AWS for government, healthcare, and e-commerce.",
+  applicationName: "Tuan Pham — Portfolio",
+  authors: [{ name: "Minh Tuan Pham" }],
+  creator: "Minh Tuan Pham",
+  keywords: [
+    "Tuan Pham",
+    "Minh Tuan Pham",
+    "Senior Backend Engineer",
+    "Backend Engineer",
+    "Software Engineer",
+    "Node.js",
+    "NestJS",
+    ".NET 8",
+    "ASP.NET Core",
+    "TypeScript",
+    "AWS",
+    "AWS Certified Solutions Architect",
+    "Microservices",
+    "Event-Driven Architecture",
+    "Distributed Systems",
+    "PostgreSQL",
+    "Redis",
+    "SQL Server",
+    "Ho Chi Minh City",
+  ],
+  alternates: { canonical: "/" },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: { index: true, follow: true, "max-image-preview": "large" },
+  },
   openGraph: {
-    title: "Studio Portfolio",
+    type: "profile",
+    siteName: "Tuan Pham",
+    url: "/",
+    locale: "en_US",
+    title: "Tuan Pham — Senior Backend Engineer",
     description:
-      "Developer by training, designer by obsession. Selected work, kind words, and the long way round.",
-    type: "website",
+      "4+ years building high-availability systems in Node.js (NestJS), .NET 8, and AWS for government, healthcare, and e-commerce. Cut API latency by 75%.",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Studio Portfolio",
+    title: "Tuan Pham — Senior Backend Engineer",
     description:
-      "Developer by training, designer by obsession. Selected work, kind words, and the long way round.",
+      "Backend engineer (Node.js/NestJS, .NET 8, AWS). High-availability distributed systems for government, healthcare, and e-commerce.",
   },
 };
 

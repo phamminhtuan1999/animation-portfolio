@@ -1,0 +1,196 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  background: color-mix(in oklab, var(--bg-ink) 92%, black);
+  /* Fade in without animating layout. */
+  animation: fade var(--dur-fast, 0.18s) var(--ease-out, ease) both;
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* ---------- Toolbar ---------- */
+
+.toolbar {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px clamp(16px, 3vw, 32px);
+  color: var(--text-inverse);
+}
+
+.title {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  letter-spacing: 0.02em;
+  color: rgba(249, 249, 249, 0.86);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.counter {
+  flex-shrink: 0;
+  color: rgba(249, 249, 249, 0.5);
+}
+
+.tools {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.tool {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 40px;
+  height: 36px;
+  padding: 0 10px;
+  border: 1px solid rgba(249, 249, 249, 0.2);
+  border-radius: var(--radius-pill, 999px);
+  background: rgba(249, 249, 249, 0.06);
+  color: var(--text-inverse);
+  font-family: var(--font-mono);
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.16s ease, border-color 0.16s ease;
+}
+
+.tool:hover {
+  background: rgba(249, 249, 249, 0.16);
+  border-color: rgba(249, 249, 249, 0.4);
+}
+
+.close:hover {
+  background: var(--accent-green);
+  border-color: var(--accent-green);
+  color: var(--text-primary);
+}
+
+/* ---------- Stage ---------- */
+
+.stage {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  cursor: zoom-in;
+  /* Hide scrollbars; panning is by drag. */
+  scrollbar-width: none;
+  touch-action: none;
+}
+
+.stage::-webkit-scrollbar {
+  display: none;
+}
+
+.stage[data-pan] {
+  cursor: grab;
+}
+
+.stage[data-pan]:active {
+  cursor: grabbing;
+}
+
+/* Centers content that's smaller than the stage; lets it grow + scroll when larger. */
+.center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100%;
+  min-width: min-content;
+  padding: clamp(16px, 3vw, 48px);
+  box-sizing: border-box;
+}
+
+.media {
+  flex-shrink: 0;
+  border-radius: var(--radius-sm, 8px);
+  overflow: hidden;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5);
+}
+
+.img {
+  display: block;
+  width: 100%;
+  height: auto;
+  user-select: none;
+}
+
+/* SVG diagrams render on a light surface so the themed strokes read. */
+.svg {
+  background: var(--bg-elevated, #fff);
+  padding: clamp(16px, 2.4vw, 36px);
+}
+
+.svg :global(svg) {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* ---------- Gallery nav ---------- */
+
+.nav {
+  position: absolute;
+  top: 50%;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  transform: translateY(-50%);
+  border: 1px solid rgba(249, 249, 249, 0.2);
+  border-radius: 50%;
+  background: rgba(20, 24, 28, 0.7);
+  color: var(--text-inverse);
+  font-size: 26px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.16s ease, border-color 0.16s ease;
+}
+
+.nav:hover {
+  background: rgba(249, 249, 249, 0.18);
+  border-color: rgba(249, 249, 249, 0.45);
+}
+
+.prev {
+  left: clamp(12px, 2.5vw, 28px);
+}
+
+.next {
+  right: clamp(12px, 2.5vw, 28px);
+}
+
+@media (max-width: 600px) {
+  .nav {
+    width: 40px;
+    height: 40px;
+    font-size: 22px;
+  }
+
+  .title {
+    font-size: 12px;
+  }
+}

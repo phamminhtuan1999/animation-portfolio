@@ -1,0 +1,62 @@
+%% ApplyWise — System Architecture
+%% AI career copilot: Next.js 16 (web) + FastAPI (api) + Supabase Postgres + Google Gemini
+flowchart TD
+    User([Engineer / Job Seeker])
+
+    subgraph Web["apps/web — Next.js 16 App Router (Vercel)"]
+        Pages[Workspace + Marketing routes<br/>dashboard, resumes, jobs,<br/>matches 6-tab shell, tracker]
+        Actions[Server Actions + API proxy<br/>Zod validation]
+    end
+
+    subgraph API["apps/api — FastAPI / Python (Render / Fly / Railway)"]
+        Routers[11 Routers · ~52 endpoints<br/>parse-at-boundary -> typed DTOs]
+        Foundation[AI Workflow Foundation<br/>authorize · run row · min-data prompt<br/>validate · persist · activity event]
+        subgraph AIWF["11 AI Workflows"]
+            WF[match analysis · missing skills<br/>resume suggestions · draft CV<br/>cover letter · roadmap · interview prep<br/>quick match · insight · summary]
+        end
+        Guards[Truth Guard<br/>metrics + keyword guards]
+        Engine[(Decision Engine<br/>pure code · AI = input, not verdict<br/>ordered rules · 80/60/35 bands)]
+        Export[Export Renderer<br/>shared render model<br/>PDF / DOCX / Markdown]
+        Router2[Model-tier router + run reuse<br/>fast / default / heavy]
+    end
+
+    subgraph Providers["AI + External Providers"]
+        Gemini[[Google Gemini<br/>gemini-3.5-flash + tiers]]
+        Fallback[[Deterministic Fallback<br/>same schema · no provider]]
+        Firecrawl[[Firecrawl<br/>job URL scrape]]
+        Docling[[Docling<br/>PDF/DOCX/image + OCR]]
+    end
+
+    subgraph Data["Supabase Postgres — 19 tables / 29 migrations"]
+        Core[(user_profiles · resumes<br/>jobs · matches)]
+        Artifacts[(per-match AI artifacts<br/>analysis · gaps · suggestions<br/>cover_letters · draft_cvs · roadmaps)]
+        Ledgers[(append-only<br/>analysis_decisions · ai_workflow_runs<br/>billing_credit_ledger · activity_feed)]
+    end
+
+    Clerk[[Clerk Auth<br/>JWKS verify]]
+    Stripe[[Stripe<br/>credits · signed webhooks]]
+
+    User --> Web
+    Pages --> Actions
+    Actions -->|API contracts| Routers
+    Clerk -. identity .-> Routers
+
+    Routers --> Foundation
+    Foundation --> Router2
+    Router2 --> AIWF
+    AIWF -->|key set| Gemini
+    AIWF -->|no key / outage| Fallback
+    AIWF --> Guards
+    Guards --> Engine
+    Engine --> Artifacts
+    Engine --> Ledgers
+
+    Routers -->|URL intake| Firecrawl
+    Routers -->|resume import| Docling
+    Foundation --> Core
+    Export --> Artifacts
+
+    Stripe -->|webhook| Routers
+    Routers --> Ledgers
+
+    Engine -.->|analysis-package read model<br/>composes saved rows · no AI| Actions

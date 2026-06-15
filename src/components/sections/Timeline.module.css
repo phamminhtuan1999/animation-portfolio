@@ -1,41 +1,297 @@
+/* =====================================================================
+   Timeline — career history. A status note balances the oversized
+   "Where I've been" display head; a timeline ledger of roles sits below —
+   lime nodes joined by a hairline spine, org · role · date per row — closing
+   on a résumé CTA. Everything cascades up + un-blurs on reveal; nodes fill and
+   halo on hover.
+   ===================================================================== */
+
 .section {
   padding: var(--pad-y) var(--pad-x);
 }
 
-/* The role ledger sits centered under the display header. */
+/* ---------- Header: status note (left) · display heading (right) ---------- */
+
+.head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 40px;
+  margin-bottom: clamp(56px, 9vh, 110px);
+}
+
+.note {
+  margin: 0;
+  max-width: 26ch;
+  font-family: var(--font-interface);
+  font-size: var(--fs-small);
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+
+.note strong {
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.headingWrap {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: var(--fs-display-lg);
+  line-height: 0.9;
+  letter-spacing: -0.02em;
+  text-align: right;
+  color: var(--text-primary);
+}
+
+.title em {
+  font-style: italic;
+}
+
+/* Hand-drawn arrow tucked off the heading's upper-left, pointing down at it. */
+.arrow {
+  position: absolute;
+  right: calc(100% + clamp(8px, 1.5vw, 24px));
+  top: 0.15em;
+  width: clamp(74px, 7.5vw, 116px);
+  height: auto;
+  color: var(--accent-green-ink);
+}
+
+/* ---------- Ledger ---------- */
+
 .list {
-  max-width: 860px;
-  margin: 0 auto;
+  list-style: none;
+  margin: 0;
+  padding: 0;
 }
 
 .item {
-  display: flex;
+  /* Row rhythm; --node-y centers the node on the org cap, --rail is the node
+     gutter (also where the row divider starts, clear of the spine). */
+  --pad-v: clamp(22px, 3.2vh, 38px);
+  --node-y: calc(var(--pad-v) + 17px);
+  --rail: clamp(40px, 4vw, 60px);
+
+  position: relative;
+  display: grid;
+  /* The reference's three columns: org at the gutter, role at center, date at
+     the right. A hairline under each row (.item::after) ties the three together
+     so the centered role reads as part of its row instead of floating.
+     The date column is a FIXED width, not `auto` — each row is its own grid, so
+     an auto column sized to its own date ("Summer 2025" vs "Mar 2025") would
+     shift the role column left/right row by row and break the column. 100px
+     clears the widest date (92px @ 14px mono) and keeps the role edge uniform. */
+  grid-template-columns: 1fr 1fr 100px;
   align-items: baseline;
-  justify-content: space-between;
-  gap: 24px;
-  padding: 24px 0;
-  border-bottom: 1px solid var(--border-light);
+  column-gap: clamp(20px, 3vw, 48px);
+  padding: var(--pad-v) 0;
+  padding-left: var(--rail);
 }
 
-.item:first-child {
-  border-top: 1px solid var(--border-light);
+/* Row divider — begins at the org (clear of the spine rail) and runs to the
+   right edge; the last row has none, matching the reference. */
+.item::after {
+  content: "";
+  position: absolute;
+  left: var(--rail);
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: var(--border-light);
+}
+
+.item:last-child::after {
+  display: none;
+}
+
+/* Timeline spine: a hairline from each node down to the next; the last entry
+   has none, so the line stops at the final node. Built per-row, so it draws in
+   piece-by-piece with the staggered reveal. */
+.item::before {
+  content: "";
+  position: absolute;
+  left: 6px;
+  top: var(--node-y);
+  bottom: calc(var(--node-y) * -1);
+  width: 2px;
+  background: var(--border-light);
+}
+
+.item:last-child::before {
+  display: none;
+}
+
+/* Lime node sitting on the spine; its fill masks the line behind it. */
+.node {
+  position: absolute;
+  left: 0;
+  top: calc(var(--node-y) - 7px);
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid var(--accent-green-ink);
+  background: var(--bg-primary);
+  z-index: 1;
+  transition: background var(--dur-fast) var(--ease-out),
+    transform var(--dur-med) var(--ease-out),
+    box-shadow var(--dur-med) var(--ease-out);
 }
 
 .org {
   font-family: var(--font-display);
-  font-size: 22px;
+  font-weight: 400;
+  font-size: clamp(1.55rem, 2.4vw, 2rem);
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+  color: var(--text-primary);
+  transition: transform var(--dur-med) var(--ease-out);
+  will-change: transform;
 }
 
 .role {
-  font-size: 14px;
+  font-size: var(--fs-small);
+  line-height: 1.4;
   color: var(--text-secondary);
-  margin-top: 4px;
+}
+
+/* Optional aside trailing a role — same-font italic, lime ink, echoing the
+   hand-drawn arrow's annotation voice. */
+.roleNote {
+  margin-left: 0.45em;
+  font-style: italic;
+  color: var(--accent-green-ink);
 }
 
 .when {
   font-family: var(--font-mono);
-  font-size: 13px;
+  font-size: var(--fs-small);
   color: var(--text-secondary);
+  text-align: right;
   white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  transition: color var(--dur-fast) var(--ease-out);
 }
 
+/* Pointer-only haptic: node fills + haloes, the row leans, the date lifts. */
+@media (hover: hover) {
+  .item:hover .node {
+    background: var(--accent-green-ink);
+    transform: scale(1.4);
+    box-shadow: 0 0 0 6px rgba(91, 169, 31, 0.12);
+  }
+
+  .item:hover .org {
+    transform: translateX(10px);
+  }
+
+  .item:hover .when {
+    color: var(--accent-green-ink);
+  }
+}
+
+/* ---------- Résumé CTA ---------- */
+
+.cta {
+  display: flex;
+  justify-content: center;
+  margin-top: clamp(48px, 8vh, 100px);
+}
+
+.resume {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 28px;
+  background: var(--accent-green);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 14px;
+  letter-spacing: 0.02em;
+  border-radius: var(--radius-sm);
+  transition: background var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out);
+}
+
+.resume:hover {
+  background: var(--bg-ink);
+  color: var(--accent-green);
+}
+
+.resume:active {
+  transform: scale(0.98);
+}
+
+.dl {
+  width: 17px;
+  height: 17px;
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+
+/* The arrow nudges down on hover — a little download hint. */
+.resume:hover .dl {
+  transform: translateY(2px);
+}
+
+/* ---------- Narrow viewports ---------- */
+
+@media (max-width: 760px) {
+  .head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 18px;
+    margin-bottom: 44px;
+  }
+
+  .title {
+    text-align: left;
+    font-size: clamp(2.5rem, 13vw, 4.5rem);
+    line-height: 0.95;
+  }
+
+  /* The aside arrow fights the stacked header — drop it. */
+  .arrow {
+    display: none;
+  }
+
+  /* Three columns won't fit a phone — collapse to org + date on line 1, role on
+     its own line below. Spine + row divider carry over from the base rules. */
+  .item {
+    --rail: clamp(32px, 9vw, 44px);
+    grid-template-columns: 1fr auto;
+    column-gap: 16px;
+    row-gap: 4px;
+  }
+
+  .item::before {
+    left: 5px;
+  }
+
+  .node {
+    width: 12px;
+    height: 12px;
+    top: calc(var(--node-y) - 6px);
+  }
+
+  .org {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .when {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .role {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}

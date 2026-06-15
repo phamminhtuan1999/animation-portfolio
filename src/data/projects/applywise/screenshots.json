@@ -1,0 +1,122 @@
+{
+  "note": "Captured 2026-06-15 via Playwright (e2e/screenshots.spec.ts) driving real Chromium: signed in the Clerk dev test user, seeded a complete analyzed match + Truth Guard suggestions + Draft CV + cover letter directly in Supabase, captured each surface full-page at 1440px in light AND dark mode, then tore the seed down. Files live in portfolio/generated/screenshots/. The dark variant of each shot is the same filename with a '-dark' suffix.",
+  "status": "captured",
+  "capturedAt": "2026-06-15",
+  "viewport": "1440x900, fullPage",
+  "themes": ["light", "dark"],
+  "screenshots": [
+    {
+      "title": "Decision-first job analysis (verdict header)",
+      "path": "screenshots/01-job-analysis-overview.png",
+      "pathDark": "screenshots/01-job-analysis-overview-dark.png",
+      "route": "/matches/:id",
+      "description": "The signature surface, fully populated: an 'Apply With Improvements' verdict, an 'Up from Learning Target' delta, qualitative confidence, a score-breakdown radar, matched/missing evidence, and the recommended-actions panel.",
+      "recommendedPlacement": "hero / case-study top",
+      "caption": "Verdict first, evidence second, mechanics last — the product answers 'apply now or improve first?' before anything else."
+    },
+    {
+      "title": "Analyzed Jobs list (decision badges)",
+      "path": "screenshots/02-analyzed-jobs-list.png",
+      "pathDark": "screenshots/02-analyzed-jobs-list-dark.png",
+      "route": "/matches",
+      "description": "The dense Analyzed Jobs table: each row carries the same decision-label badge and match score as the detail page, so list and detail never speak two vocabularies.",
+      "recommendedPlacement": "features (workspace / triage)",
+      "caption": "Tables over card grids — 10-second triage across saved jobs without opening each one."
+    },
+    {
+      "title": "Truth Guard resume suggestions",
+      "featured": true,
+      "path": "screenshots/03-truth-guard-suggestions.png",
+      "pathDark": "screenshots/03-truth-guard-suggestions-dark.png",
+      "route": "/matches/:id/resume-suggestions",
+      "description": "The Suggest -> Respond -> Generate -> Final check -> Export stepper with bullets tagged 'Safe to use' and 'Needs confirmation', original->rewritten diffs, evidence lines, and accept/edit/reject controls.",
+      "recommendedPlacement": "features (Truth Guard deep-dive)",
+      "caption": "Every rewrite is traceable to evidence and labelled by truth status; only accepted, supported rewrites shape the Tailored CV."
+    },
+    {
+      "title": "Draft CV + ATS-safe export",
+      "path": "screenshots/04-draft-cv-export.png",
+      "pathDark": "screenshots/04-draft-cv-export-dark.png",
+      "route": "/matches/:id/draft-cv",
+      "description": "The generated Tailored CV with truth-gated bullets (a renderable safe bullet, a do-not-use-yet bullet held back) and PDF/DOCX/Markdown export.",
+      "recommendedPlacement": "features",
+      "caption": "One shared render model serializes the gated CV identically to web, PDF, DOCX, and Markdown."
+    },
+    {
+      "title": "Skill gaps (typed, evidence-based)",
+      "featured": true,
+      "path": "screenshots/05-skill-gaps.png",
+      "pathDark": "screenshots/05-skill-gaps-dark.png",
+      "route": "/matches/:id/gaps",
+      "description": "Missing skills grouped by criticality and typed True gap / Wording gap / Proof gap, each with evidence status, how-to-fix, interview risk, and a suggested project.",
+      "recommendedPlacement": "features",
+      "caption": "'You're missing X' typed and made actionable — a true gap vs. a wording or proof problem on the resume."
+    },
+    {
+      "title": "4-week roadmap",
+      "featured": true,
+      "path": "screenshots/11-roadmap.png",
+      "pathDark": "screenshots/11-roadmap-dark.png",
+      "route": "/matches/:id/roadmap",
+      "description": "A four-week plan with goals, skills, tasks, deliverables, a project feature, and the resume bullet earned on completion each week, plus success criteria.",
+      "recommendedPlacement": "features",
+      "caption": "The 'improve first' verdict always ships a concrete, recoverable plan — never a dead end."
+    },
+    {
+      "title": "Interview prep",
+      "path": "screenshots/12-interview-prep.png",
+      "pathDark": "screenshots/12-interview-prep-dark.png",
+      "route": "/matches/:id/interview-prep",
+      "description": "Tabbed technical / AI-LLM / system-design / behavioral questions, weak topics to study, and resume-evidence-based answer guidance that flags where the user must build proof.",
+      "recommendedPlacement": "features",
+      "caption": "Answer guidance framed strictly from resume evidence — it says 'go build proof' rather than pretending experience exists."
+    },
+    {
+      "title": "Advanced tab — decision history & workflow panel",
+      "path": "screenshots/06-advanced-decision-history.png",
+      "pathDark": "screenshots/06-advanced-decision-history-dark.png",
+      "route": "/matches/:id/advanced",
+      "description": "Append-only decision history (Not Recommended -> Learning Target -> Apply With Improvements) with a 'decision rules updated' marker between differing rules_versions, numeric confidence, and the per-step workflow panel.",
+      "recommendedPlacement": "architecture / engineering deep-dive",
+      "caption": "Mechanics live behind Advanced: a rule-tuning label change must never read as the user's fit changing."
+    },
+    {
+      "title": "Cover letter from the Tailored CV",
+      "path": "screenshots/10-cover-letter.png",
+      "pathDark": "screenshots/10-cover-letter-dark.png",
+      "route": "/matches/:id/cover-letter",
+      "description": "A cover letter written from the final Tailored CV (not the raw resume), with its source-CV-version provenance.",
+      "recommendedPlacement": "features",
+      "caption": "Generated from the approved CV — it references only claims already present there."
+    },
+    {
+      "title": "Dashboard",
+      "path": "screenshots/07-dashboard.png",
+      "pathDark": "screenshots/07-dashboard-dark.png",
+      "route": "/dashboard",
+      "description": "The authenticated workspace shell: constant sidebar, AI summary/activity, and the primary 'Analyze match' CTA.",
+      "recommendedPlacement": "features / overview",
+      "caption": "Stable shell, scannable workspace — one primary workflow CTA."
+    },
+    {
+      "title": "Pricing & prepaid credits",
+      "path": "screenshots/08-pricing-credits.png",
+      "pathDark": "screenshots/08-pricing-credits-dark.png",
+      "route": "/pricing",
+      "description": "Credit packs with Stripe-hosted checkout (public, brand-led).",
+      "recommendedPlacement": "results / monetization",
+      "caption": "Real monetization: webhook-confirmed credits on an append-only ledger with server-side spend checks."
+    },
+    {
+      "title": "Landing page (brand-led)",
+      "path": "screenshots/09-landing.png",
+      "pathDark": "screenshots/09-landing-dark.png",
+      "route": "/",
+      "description": "The public marketing page: the 'Apply now, or improve first?' hero with a real product-preview card and the 'One honest loop, four steps' section.",
+      "recommendedPlacement": "hero alternate / brand",
+      "caption": "Brand-led in public, quiet at work — the design system's core rule."
+    }
+  ],
+  "notCaptured": [],
+  "howToRecapture": "cd apps/web && PATH=\"$HOME/.nvm/versions/node/v24.14.0/bin:$PATH\" npm run test:e2e:screens   (opt-in capture spec at e2e/screenshots.capture.ts; needs Node >= 22 for global WebSocket/fetch, the web+api dev servers running, and E2E_CLERK_USER_PASSWORD in apps/web/.env. It is excluded from the default `npm run test:e2e` run.)"
+}

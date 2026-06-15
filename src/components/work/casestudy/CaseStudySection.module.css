@@ -1,0 +1,54 @@
+.section {
+  scroll-margin-top: 96px;
+  padding-top: clamp(56px, 9vh, 104px);
+}
+
+/* First section after the hero shouldn't double up the top rhythm. */
+.section:first-of-type {
+  padding-top: clamp(36px, 6vh, 64px);
+}
+
+.head {
+  max-width: 760px;
+  margin-bottom: clamp(28px, 4vh, 44px);
+}
+
+.eyebrow {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin: 0 0 18px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-meta);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+}
+
+.index {
+  color: var(--accent-green-ink);
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: var(--fs-display);
+  line-height: 1.08;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+.title em {
+  font-style: italic;
+  color: var(--accent-green-ink);
+}
+
+.lead {
+  margin: clamp(18px, 2.5vh, 28px) 0 0;
+  font-family: var(--font-interface);
+  font-size: var(--fs-lead);
+  line-height: 1.6;
+  color: var(--text-secondary);
+  text-wrap: pretty;
+}
